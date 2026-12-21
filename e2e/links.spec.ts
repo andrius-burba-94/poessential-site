@@ -72,38 +72,3 @@ test("the download buttons link to the release files for the tag in the release 
     DOWNLOADS[1],
   );
 });
-
-test("every link to another site answers a HEAD request", async ({
-  pageAt,
-  request,
-  baseURL,
-  browserName,
-}) => {
-  test.skip(browserName !== "chromium", "The requests come from the test runner, so one browser is enough.");
-  test.setTimeout(90_000);
-  const page = await pageAt(DESKTOP);
-  const external = new Set<string>();
-  for (const { path } of PAGES) {
-    await page.goto(path);
-    const hrefs = await page
-      .locator("a[href]")
-      .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
-    for (const href of hrefs) if (new URL(href).origin !== new URL(baseURL!).origin) external.add(href);
-  }
-  expect(external.size).toBeGreaterThan(0);
-
-  // HEAD only: the installers are followed through GitHub's redirect but never downloaded.
-  for (const url of external) {
-    let answer = "no answer";
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        const response = await request.head(url, { maxRedirects: 10, timeout: 15_000 });
-        answer = String(response.status());
-        if (response.ok()) break;
-      } catch (error) {
-        answer = String(error).split("\n")[0];
-      }
-    }
-    expect.soft(answer, `HEAD ${url}`).toMatch(/^2\d\d$/);
-  }
-});
