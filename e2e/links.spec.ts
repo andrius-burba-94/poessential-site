@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { DESKTOP, PAGES, expect, test } from "./support";
 
 // Pages linked to but not built yet. Features is step 5 and Download is step 4 of docs/PLAN.md:
@@ -9,12 +8,7 @@ const NOT_BUILT_YET = new Set(["/features/", "/download/"]);
 // The only other site the pages may link to: the app's own GitHub repository.
 const APP_REPO = "https://github.com/andrius-burba-94/PoEssential";
 
-const release = JSON.parse(
-  readFileSync(new URL("../data/release.fixture.json", import.meta.url), "utf8"),
-) as { tag_name: string };
-const DOWNLOADS = ["PoEssential-Setup.exe", "PoEssential-x86_64.AppImage"].map(
-  (file) => `${APP_REPO}/releases/download/${release.tag_name}/${file}`,
-);
+const FILES = ["PoEssential-Setup.exe", "PoEssential-x86_64.AppImage"];
 
 for (const { name, path } of PAGES) {
   test(`every link on ${name} resolves, and other links go to the app's repository`, async ({
@@ -54,11 +48,16 @@ for (const { name, path } of PAGES) {
   });
 }
 
-test("the download buttons link to the release files for the tag in the release data", async ({
+test("the download buttons link to the release files for the version shown on the page", async ({
   pageAt,
 }) => {
   const page = await pageAt(DESKTOP);
   await page.goto("/");
+  // The browser job does not build, so the version comes from the page's own fine print.
+  const fine = await page.getByText(/Version \d+\.\d+\.\d+,/).innerText();
+  const version = /Version (\d+\.\d+\.\d+),/.exec(fine)?.[1];
+  expect(version, "the page shows a version").toBeTruthy();
+  const DOWNLOADS = FILES.map((file) => `${APP_REPO}/releases/download/v${version}/${file}`);
   const downloads = await page
     .locator("a[href*='/releases/download/']")
     .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));

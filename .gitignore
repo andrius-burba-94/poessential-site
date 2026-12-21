@@ -22,3 +22,6 @@ test-results/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Release data fetched at build time (scripts/release-data.ts)
+data/release.json

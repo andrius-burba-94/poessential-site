@@ -16,6 +16,11 @@ npm run dev     # start a local development server
 npm run build   # export the site as static files into out/
 ```
 
+`npm run dev` and `npm run build` first read the latest app release from the GitHub API
+(`scripts/release-data.ts`), so they need a network connection. If the release cannot be read or
+fails its checks, they stop with a message saying why. Set `GITHUB_TOKEN` to raise GitHub's rate
+limit.
+
 Checks, as they run on every pull request:
 
 ```sh
