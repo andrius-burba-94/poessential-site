@@ -210,15 +210,29 @@
   }
 }
 
+/* Short windows narrower than 1280px: the feature row would wrap to two rows (six items need
+   about 1160px) and push the page past the window. Keep it on one row; the link takes its own
+   width and the five items share the rest. */
+@media (min-width: 901px) and (max-width: 1279px) and (max-height: 700px) {
+  .features {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+    column-gap: 20px;
+  }
+}
+
 /* Stacked: from 701 to 900px wide, and up to 1000px when the window is at least as tall as it is
    wide (a window snapped to half a screen), the panels go under the text at full height, lined up
    with the text, so their writing stays readable. The headline keeps clear of the top bar. */
 @media (min-width: 701px) and (max-width: 900px),
   (min-width: 701px) and (max-width: 1000px) and (max-aspect-ratio: 1/1) {
   .hero {
-    /* No width term beside the text here; the last term only keeps both panels inside the
-       column (the overlap is 22% of the figure's width). */
-    --panel-h: min(calc(100vh - 296px), 800px, calc((100vw - 2 * var(--side)) * 0.94));
+    /* No width term beside the text here. On short windows the page scrolls anyway, so the panel
+       may grow by width (up to 600px) rather than sit at its 300px floor. The last term keeps both
+       panels inside the column (the overlap is 22% of the figure's width). */
+    --panel-h: min(
+      max(min(calc(100vh - 296px), 800px), min(70vw, 600px)),
+      calc((100vw - 2 * var(--side)) * 0.94)
+    );
 
     padding-top: 32px;
   }

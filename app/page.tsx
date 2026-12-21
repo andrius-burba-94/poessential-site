@@ -9,12 +9,14 @@ const release = parseRelease(fixture);
 // The panels are drawn at 1410 px wide (three times size). On a computer the Keep panel is
 // min(100vh - 296px, 800px, 67vw - 360px) tall, at least 300px, so its width is 0.6474 of that;
 // the Skip panel works out to the same width. Stacked under the text (701 to 900px, and up to
-// 1000px on windows at least as tall as wide) the width term is replaced by one that keeps both
-// panels inside the column: 0.6474 x 0.94 x the column (92vw there) = 56vw. On a phone (700px
+// 1000px on windows at least as tall as wide) the height may also grow by width, to
+// min(70vw, 600px), and is capped so both panels stay inside the column: 0.6474 x 0.94 x the
+// column (92vw there) = 56vw; 0.6474 x 70vw = 45.4vw, 0.6474 x 600px = 389px. On a phone (700px
 // and below) the panel spans the column.
 // If the panels are captured again at a new shape, update --panel-ratio in page.module.css and
 // these numbers together.
-const STACKED = "clamp(195px, min(calc(64.8vh - 191px), 56.1vw), 518px)";
+const STACKED =
+  "clamp(195px, min(max(calc(64.8vh - 191px), min(45.4vw, 389px)), 56.1vw), 518px)";
 const PANEL_SIZES = [
   "(max-width: 700px) calc(100vw - 40px)",
   `(max-width: 900px) ${STACKED}`,
