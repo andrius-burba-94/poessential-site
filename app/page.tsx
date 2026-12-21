@@ -1,7 +1,110 @@
+import Link from "next/link";
+import fixture from "../data/release.fixture.json";
+import { parseRelease, shortSha } from "../lib/release";
+import styles from "./page.module.css";
+
+// Placeholder release data until step 3 reads the live release at build time.
+const release = parseRelease(fixture);
+
+// The panels are drawn at 1410 px wide (three times size). On a computer the Keep panel is
+// min(100vh - 296px, 800px) tall, at least 300px, so its width is 0.6474 of that; the Skip panel
+// works out to the same width. On a phone (700px and below) the panel spans the column.
+const PANEL_SIZES =
+  "(max-width: 700px) calc(100vw - 40px), clamp(195px, calc(64.8vh - 191px), 518px)";
+
+const features = [
+  ["Item check", "Keep, Craft, Maybe or Skip, and why."],
+  ["Passive tree", "Your tree beside the guide's."],
+  ["Guide gap", "Why you're weaker, and what to fix first."],
+  ["Patch impact", "What an update changed for your build."],
+  ["Loot filter", "Highlights your build's bases and uniques."],
+] as const;
+
 export default function Home() {
   return (
-    <main>
-      <h1>PoEssential</h1>
-    </main>
+    <>
+      <main className={styles.hero}>
+        <div className={styles.lead}>
+          <h1 className={styles.headline}>
+            Follow your <span className={styles.gold}>build guide</span>{" "}
+            <span className={styles.nowrap}>while you play.</span>
+          </h1>
+          <p className={styles.sentence}>
+            Hover an item in Path of Exile 1 or 2, press one key, and know whether to keep it.
+            Checked against your build guide, with numbers from Path of Building.
+          </p>
+          <div className={styles.buttons}>
+            <a className={styles.main} href={release.windows.url}>
+              <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M8 2v8" />
+                <path d="M4.5 7L8 10.5 11.5 7" />
+                <path d="M3 13.5h10" />
+              </svg>
+              Download for Windows
+            </a>
+            <a className={styles.outline} href={release.linux.url}>
+              Linux AppImage
+            </a>
+          </div>
+          <p className={styles.fine}>
+            Free and open source · Version {release.version}, {release.date} ·{" "}
+            <span className={styles.nowrap}>SHA-256 {shortSha(release.windows.sha256)}</span>
+            <br />
+            One key press, one item copy; nothing reads the game&apos;s memory. Windows may warn
+            about the unsigned installer:{" "}
+            <Link href="/download/" prefetch={false}>
+              here&apos;s why
+            </Link>
+            .
+          </p>
+        </div>
+
+        <figure className={styles.figure}>
+          <div className={styles.crop}>
+            <img
+              className={styles.keep}
+              src="/images/panel-keep-940.webp"
+              srcSet="/images/panel-keep-470.webp 470w, /images/panel-keep-940.webp 940w, /images/panel-keep-1410.webp 1410w"
+              sizes={PANEL_SIZES}
+              width={1410}
+              height={2178}
+              alt="The in-game panel for a ring: Keep, a strong match, with full DPS up 5.8 percent, life up 68 and EHP up 3.1 percent, and the guide's stats ticked off"
+              fetchPriority="high"
+              decoding="async"
+            />
+            <img
+              className={styles.skip}
+              src="/images/panel-skip-940.webp"
+              srcSet="/images/panel-skip-470.webp 470w, /images/panel-skip-940.webp 940w, /images/panel-skip-1410.webp 1410w"
+              sizes={PANEL_SIZES}
+              width={1410}
+              height={1701}
+              alt="The in-game panel for a body armour: Skip, fire resistance below the cap, with full DPS down 14.9 percent"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <figcaption className={styles.caption}>
+            The in-game panel, drawn by the app&apos;s own code with its sample items.
+          </figcaption>
+        </figure>
+      </main>
+
+      <section className={styles.features} aria-label="Features">
+        {features.map(([title, text]) => (
+          <div key={title}>
+            <h2 className={styles.featureTitle}>{title}</h2>
+            <p className={styles.featureText}>{text}</p>
+          </div>
+        ))}
+        <Link href="/features/" prefetch={false} className={styles.more}>
+          See every feature
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 8h10" />
+            <path d="M9 4l4 4-4 4" />
+          </svg>
+        </Link>
+      </section>
+    </>
   );
 }

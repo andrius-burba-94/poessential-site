@@ -1,0 +1,35 @@
+.main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(14px, 2.6vh, 28px);
+  padding: 32px 0;
+}
+
+.headline {
+  margin: 0;
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: clamp(34px, min(3.5vw, 8.5vh), 76px);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+.text {
+  margin: 0;
+  font-size: clamp(18px, 1.5vw, 23px);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.home {
+  margin: 0;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--gold);
+}
+
+.home a {
+  text-underline-offset: 6px;
+}

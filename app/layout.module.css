@@ -1,0 +1,89 @@
+/* The page column shared by every page: top bar, the page's own content, footer. */
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--side);
+  background-color: var(--page);
+  background-image: var(--light);
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 32px;
+  padding: clamp(14px, 2.4vh, 28px) 0 8px;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.mark {
+  width: 11px;
+  height: 11px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 32px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--nav);
+}
+
+.links a {
+  text-decoration: none;
+}
+
+.links a:hover {
+  color: #fff;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 32px;
+  padding: 8px 0 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.footer p {
+  margin: 0;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+}
+
+.footerLinks a {
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 700px) {
+  .topbar {
+    padding: 12px 0 2px;
+  }
+
+  .links {
+    gap: 4px 20px;
+    font-size: 14px;
+  }
+}

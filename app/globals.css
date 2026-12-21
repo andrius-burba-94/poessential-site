@@ -1,0 +1,67 @@
+/* Design tokens and base styles. Values from docs/DESIGN.md. */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo-variable-latin.woff2") format("woff2");
+  font-stretch: 62% 125%;
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --page: #0a0b0d;
+  --text: #f4f5f6;
+  --text-secondary: #cfd2d8;
+  --text-muted: #a9adb6;
+  --nav: #c9ccd2;
+  --hairline: #23262b;
+  --outline: #50545c;
+  --gold: #f2c46a;
+  --on-gold: #15110a;
+  --selection-text: #0b0c0e;
+  --light: radial-gradient(
+    52vw 62vh at 72% 46%,
+    rgba(242, 170, 76, 0.26),
+    rgba(242, 170, 76, 0.06) 55%,
+    transparent 72%
+  );
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --side: max(clamp(20px, 4vw, 72px), calc((100vw - 1640px) / 2));
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--page);
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: "Archivo", "Segoe UI", sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--selection-text);
+}
