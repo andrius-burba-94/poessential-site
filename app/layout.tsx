@@ -7,7 +7,14 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <footer>
+          <p>
+            This product isn&apos;t affiliated with or endorsed by Grinding Gear Games in any way.
+          </p>
+        </footer>
+      </body>
     </html>
   );
 }

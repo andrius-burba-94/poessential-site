@@ -1,7 +1,7 @@
 # poessential-site
 
-The website for [PoEssential](https://github.com/andrius-burba-94/PoEssential), the desktop app
-that helps you follow your build guide while you play.
+The website for [PoEssential](https://github.com/andrius-burba-94/PoEssential), the free desktop
+app for Path of Exile 1 and 2 that helps you follow your build guide while you play.
 
 The site is built with [Next.js](https://nextjs.org) and exported as plain static files. It has no
 server code, no cookies and no tracking.

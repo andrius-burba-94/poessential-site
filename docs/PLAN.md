@@ -1,8 +1,9 @@
 # Build plan for poessential.com
 
 Status on 21 December 2026: discovery, stack choice and the home-page design are done and approved
-by the owner. The public repository `andrius-burba-94/poessential-site` exists and step 0 is in
-progress. Nothing on the server has been changed.
+by the owner. Step 0 (repository and skeleton) is done: the public repository
+`andrius-burba-94/poessential-site` exists, with checks and branch protection. Nothing on the
+server has been changed.
 
 ![Approved home page](../design/screenshots/home-2000x1170.png)
 
@@ -46,8 +47,10 @@ Things found while testing Next.js 16.5.3 that the build must handle:
 - Every page ships about 133 KB of compressed framework script. Budget fonts and pictures so the
   mobile Lighthouse score stays at 95 or more.
 - In the test build one background request returned "not found"
-  (`/download/__next.download.__PAGE__.txt`), from a link to a second page. Find the cause in
-  step 1 and make sure no page logs a console error.
+  (`/download/__next.download.__PAGE__.txt`), from a link to a second page. Cause, found in
+  step 0: a prefetching `<Link>` asks for `{page}/__next.{page}.__PAGE__.txt`, but the export
+  writes `{page}/__next.{page}/__PAGE__.txt`. Clicking still works. Fix it in step 1 (for example
+  `prefetch={false}` or plain `<a>` links) and make sure no page logs a console error.
 - The scaffold's own `AGENTS.md` warns that this Next.js version differs from older ones. Read the
   guides in `node_modules/next/dist/docs/` before writing code, starting with
   `app/guides/static-exports.md`.
@@ -181,8 +184,11 @@ Brought forward so every later page is checked as it is built.
 - **Done when:** no picture is shown larger than its file, and the checks from step 2 pass.
 
 ### Step 6: site furniture
-- Not-found page, favicon from `design/assets/icon.png`, page titles and descriptions, an Open
-  Graph picture, `robots.txt`, `sitemap.xml`, canonical addresses on the bare domain.
+- The not-found page in the site's design (step 0 added a plain one), favicon from
+  `design/assets/icon.png` including `/favicon.ico`, page titles and descriptions, an Open Graph
+  picture, `robots.txt`, `sitemap.xml`, canonical addresses on the bare domain.
+- A short `SECURITY.md`: report problems privately through GitHub's "Report a vulnerability"
+  (switched on in step 0).
 
 ### Step 7: security headers
 - After each build, compute the SHA-256 of every inline script and inline `<style>` block per page
