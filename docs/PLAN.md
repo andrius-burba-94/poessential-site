@@ -222,6 +222,12 @@ Brought forward so every later page is checked as it is built.
   `rsync --delete --delay-updates`, then requests the live home page and fails unless it returns
   200 with the expected version. Rollback is running the same workflow by hand on an earlier
   commit. Until the owner gives a standing yes, it runs only by hand.
+- The deploy workflow builds the site itself from the commit it deploys. It never takes files from
+  a pull request's run (security review of step 2).
+- Compression must match what Lighthouse CI measured: nginx's default `gzip_comp_level 1` makes the
+  scripts about 155 KB, over the 150 KB budget. Serve pre-compressed files (`gzip_static`, written
+  at build time) or set `gzip_comp_level 6` with `gzip_types` for JavaScript, CSS and SVG, then
+  check the script size on the live site (performance review of step 2).
 - **Done when:** the owner has said "go", the site answers on HTTPS for both `poessential.com` and
   `www` (which redirects), over IPv4 and IPv6, the runbook's checks on the server's other sites
   pass, and the certificate renews in a dry run.
