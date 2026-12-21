@@ -42,8 +42,8 @@ Contrast on the page background, roughly: text 18:1, secondary 13:1, muted 7.5:1
 
 ## Type
 
-One family: **Archivo** (variable, width 62 to 125, weight 400 to 900), self-hosted as a subset
-WOFF2. Fallback: `'Segoe UI', sans-serif`.
+One family: **Archivo** (variable), self-hosted as one subset WOFF2 trimmed to the range the type
+scale uses: width 100 to 125, weight 400 to 800. Fallback: `'Segoe UI', sans-serif`.
 
 | Element | Width | Weight | Size | Line height | Tracking |
 |---|---|---|---|---|---|

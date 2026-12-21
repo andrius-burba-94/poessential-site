@@ -1,7 +1,15 @@
 /* Home page. Values from docs/DESIGN.md and design/home-approved.html. */
 
+/* The warm light sits behind the panels, on the home page only. The page column (layout) is
+   transparent, so the light goes on the body when it holds this page. */
+:global(body):has(.hero) {
+  background-image: var(--light);
+}
+
 .hero {
-  --panel-h: min(calc(100vh - 296px), 800px);
+  /* The width term keeps the panel beside the text on tall, narrow windows; at the five target
+     sizes the height term is the smaller one, so the panel is as approved. */
+  --panel-h: min(calc(100vh - 296px), 800px, calc(67vw - 360px));
 
   flex: 1 1 auto;
   min-height: 0;
@@ -22,15 +30,6 @@
   gap: clamp(14px, 2.6vh, 28px);
 }
 
-.headline {
-  margin: 0;
-  font-stretch: 125%;
-  font-weight: 800;
-  font-size: clamp(34px, min(3.5vw, 8.5vh), 76px);
-  line-height: 0.98;
-  letter-spacing: -0.03em;
-}
-
 .gold {
   color: var(--gold);
   white-space: nowrap;
@@ -38,14 +37,6 @@
 
 .nowrap {
   white-space: nowrap;
-}
-
-.sentence {
-  margin: 0;
-  max-width: 30em;
-  font-size: clamp(18px, 1.5vw, 23px);
-  line-height: 1.45;
-  color: var(--text-secondary);
 }
 
 .buttons {
@@ -74,14 +65,11 @@
   font-weight: 800;
   font-size: 18px;
   box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.9);
-  transition:
-    transform 0.2s var(--ease-out),
-    box-shadow 0.2s;
+  transition: transform 0.2s var(--ease-out);
 }
 
 .main:hover {
   transform: translateY(-2px);
-  box-shadow: 0 18px 30px -14px rgba(0, 0, 0, 0.9);
 }
 
 .outline {
@@ -127,6 +115,8 @@
   display: block;
   width: auto;
   animation: rise 0.9s var(--ease-out) backwards;
+  /* Own compositor layer from the start, so the rise does not cost a main-thread task. */
+  will-change: transform, opacity;
 }
 
 .keep {
@@ -203,6 +193,37 @@
   }
 }
 
+/* From 901 to 1000px the panels sit at their 300px floor and two things make the figure claim more
+   width than the panels show, which squeezes the buttons onto two rows (or wraps the panel under
+   the text at 901-905px): the caption's one-line width, and the -22% overlap, a share of the
+   figure's width that does not count when the row is laid out. Here the caption wraps to the
+   panels' width and the overlap is the same distance as a length (0.22 x 2 panel widths, a panel
+   being 0.6474 of its height). Wider windows are unchanged. */
+@media (min-width: 901px) and (max-width: 1000px) {
+  .skip {
+    margin-left: calc(max(var(--panel-h), 300px) * -0.2849);
+  }
+
+  .caption {
+    contain: inline-size;
+  }
+}
+
+/* Between phone and computer the panel wraps under the text: centre it, and keep the headline
+   clear of the top bar. */
+@media (min-width: 701px) and (max-width: 900px) {
+  .hero {
+    /* Under the text there is room for the full height; the width term is not needed. */
+    --panel-h: min(calc(100vh - 296px), 800px);
+
+    padding-top: 32px;
+  }
+
+  .figure {
+    margin-inline: auto;
+  }
+}
+
 /* Phone: headline, panel, download, then the rest (decision 23). */
 @media (max-width: 700px) {
   .hero {
@@ -221,7 +242,6 @@
 
   .headline {
     order: 1;
-    font-size: clamp(30px, 8.6vw, 38px);
   }
 
   .figure {
@@ -235,7 +255,6 @@
 
   .sentence {
     order: 4;
-    font-size: 17px;
   }
 
   .fine {
@@ -267,6 +286,11 @@
   .keep,
   .skip {
     animation: none;
+  }
+
+  .keep,
+  .skip {
+    will-change: auto;
   }
 
   .main {

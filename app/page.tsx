@@ -7,10 +7,14 @@ import styles from "./page.module.css";
 const release = parseRelease(fixture);
 
 // The panels are drawn at 1410 px wide (three times size). On a computer the Keep panel is
-// min(100vh - 296px, 800px) tall, at least 300px, so its width is 0.6474 of that; the Skip panel
-// works out to the same width. On a phone (700px and below) the panel spans the column.
-const PANEL_SIZES =
-  "(max-width: 700px) calc(100vw - 40px), clamp(195px, calc(64.8vh - 191px), 518px)";
+// min(100vh - 296px, 800px, 67vw - 360px) tall, at least 300px, so its width is 0.6474 of that;
+// the Skip panel works out to the same width. From 701 to 900px the panel sits under the text and
+// drops the width term. On a phone (700px and below) the panel spans the column.
+const PANEL_SIZES = [
+  "(max-width: 700px) calc(100vw - 40px)",
+  "(max-width: 900px) clamp(195px, calc(64.8vh - 191px), 518px)",
+  "clamp(195px, min(calc(64.8vh - 191px), calc(43.4vw - 233px)), 518px)",
+].join(", ");
 
 const features = [
   ["Item check", "Keep, Craft, Maybe or Skip, and why."],
@@ -25,11 +29,11 @@ export default function Home() {
     <>
       <main className={styles.hero}>
         <div className={styles.lead}>
-          <h1 className={styles.headline}>
+          <h1 className={`display ${styles.headline}`}>
             Follow your <span className={styles.gold}>build guide</span>{" "}
             <span className={styles.nowrap}>while you play.</span>
           </h1>
-          <p className={styles.sentence}>
+          <p className={`intro ${styles.sentence}`}>
             Hover an item in Path of Exile 1 or 2, press one key, and know whether to keep it.
             Checked against your build guide, with numbers from Path of Building.
           </p>
@@ -68,7 +72,7 @@ export default function Home() {
               sizes={PANEL_SIZES}
               width={1410}
               height={2178}
-              alt="The in-game panel for a ring: Keep, a strong match, with full DPS up 5.8 percent, life up 68 and EHP up 3.1 percent, and the guide's stats ticked off"
+              alt="The in-game panel for a ring: Keep, a strong match, with full DPS up 5.8 percent, life up 68 and EHP up 3.1 percent, and 3 of the guide's 4 stats on it, with a bench craft for the missing mana"
               fetchPriority="high"
               decoding="async"
             />
