@@ -7,7 +7,7 @@ import styles from "./layout.module.css";
 export const metadata: Metadata = {
   title: "PoEssential",
   description:
-    "PoEssential helps you follow your build guide while you play Path of Exile 1 and 2. Check any item with one key, with numbers from Path of Building. Free and open source, for Windows and Linux.",
+    "PoEssential helps you follow your build guide while you play Path of Exile 1 and 2. One key checks any item, with numbers from Path of Building. Free, open source, Windows and Linux.",
 };
 
 const FONT = "/fonts/archivo-variable-latin.woff2";

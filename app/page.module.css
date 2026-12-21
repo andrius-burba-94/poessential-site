@@ -10,6 +10,8 @@
   /* The width term keeps the panel beside the text on tall, narrow windows; at the five target
      sizes the height term is the smaller one, so the panel is as approved. */
   --panel-h: min(calc(100vh - 296px), 800px, calc(67vw - 360px));
+  /* Width over height of the panel pictures (1410 / 2178). PANEL_SIZES in page.tsx assumes it. */
+  --panel-ratio: 0.6474;
 
   flex: 1 1 auto;
   min-height: 0;
@@ -119,8 +121,11 @@
   will-change: transform, opacity;
 }
 
+/* Fixed to the masters' shape, so the size does not move by a fraction of a pixel with whichever
+   srcset file the browser picks. */
 .keep {
   z-index: 2;
+  aspect-ratio: 1410 / 2178;
   height: var(--panel-h);
   min-height: 300px;
   max-width: 100%;
@@ -131,6 +136,7 @@
 /* Tucks behind the Keep panel: 0.781 of its height, lower by 9vh, pulled left by 22%. */
 .skip {
   z-index: 1;
+  aspect-ratio: 1410 / 1701;
   height: calc(var(--panel-h) * 0.781);
   min-height: 234px;
   margin: 9vh 0 0 -22%;
@@ -187,21 +193,16 @@
   text-underline-offset: 6px;
 }
 
-@media (max-width: 900px) {
-  .skip {
-    display: none;
-  }
-}
-
 /* From 901 to 1000px the panels sit at their 300px floor and two things make the figure claim more
    width than the panels show, which squeezes the buttons onto two rows (or wraps the panel under
    the text at 901-905px): the caption's one-line width, and the -22% overlap, a share of the
    figure's width that does not count when the row is laid out. Here the caption wraps to the
    panels' width and the overlap is the same distance as a length (0.22 x 2 panel widths, a panel
-   being 0.6474 of its height). Wider windows are unchanged. */
+   being 0.6474 of its height). Wider windows are unchanged. The overlap also stays a length
+   when the panels are stacked in this range (below). */
 @media (min-width: 901px) and (max-width: 1000px) {
   .skip {
-    margin-left: calc(max(var(--panel-h), 300px) * -0.2849);
+    margin-left: calc(max(var(--panel-h), 300px) * var(--panel-ratio) * -0.44);
   }
 
   .caption {
@@ -209,18 +210,21 @@
   }
 }
 
-/* Between phone and computer the panel wraps under the text: centre it, and keep the headline
-   clear of the top bar. */
-@media (min-width: 701px) and (max-width: 900px) {
+/* Stacked: from 701 to 900px wide, and up to 1000px when the window is at least as tall as it is
+   wide (a window snapped to half a screen), the panels go under the text at full height, lined up
+   with the text, so their writing stays readable. The headline keeps clear of the top bar. */
+@media (min-width: 701px) and (max-width: 900px),
+  (min-width: 701px) and (max-width: 1000px) and (max-aspect-ratio: 1/1) {
   .hero {
-    /* Under the text there is room for the full height; the width term is not needed. */
-    --panel-h: min(calc(100vh - 296px), 800px);
+    /* No width term beside the text here; the last term only keeps both panels inside the
+       column (the overlap is 22% of the figure's width). */
+    --panel-h: min(calc(100vh - 296px), 800px, calc((100vw - 2 * var(--side)) * 0.94));
 
     padding-top: 32px;
   }
 
-  .figure {
-    margin-inline: auto;
+  .lead {
+    flex-basis: 100%;
   }
 }
 
@@ -262,6 +266,10 @@
     font-size: 14px;
   }
 
+  .skip {
+    display: none;
+  }
+
   .crop {
     max-height: min(46vh, 340px);
     overflow: hidden;
@@ -286,10 +294,6 @@
   .keep,
   .skip {
     animation: none;
-  }
-
-  .keep,
-  .skip {
     will-change: auto;
   }
 

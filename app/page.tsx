@@ -8,11 +8,17 @@ const release = parseRelease(fixture);
 
 // The panels are drawn at 1410 px wide (three times size). On a computer the Keep panel is
 // min(100vh - 296px, 800px, 67vw - 360px) tall, at least 300px, so its width is 0.6474 of that;
-// the Skip panel works out to the same width. From 701 to 900px the panel sits under the text and
-// drops the width term. On a phone (700px and below) the panel spans the column.
+// the Skip panel works out to the same width. Stacked under the text (701 to 900px, and up to
+// 1000px on windows at least as tall as wide) the width term is replaced by one that keeps both
+// panels inside the column: 0.6474 x 0.94 x the column (92vw there) = 56vw. On a phone (700px
+// and below) the panel spans the column.
+// If the panels are captured again at a new shape, update --panel-ratio in page.module.css and
+// these numbers together.
+const STACKED = "clamp(195px, min(calc(64.8vh - 191px), 56.1vw), 518px)";
 const PANEL_SIZES = [
   "(max-width: 700px) calc(100vw - 40px)",
-  "(max-width: 900px) clamp(195px, calc(64.8vh - 191px), 518px)",
+  `(max-width: 900px) ${STACKED}`,
+  `(max-width: 1000px) and (max-aspect-ratio: 1/1) ${STACKED}`,
   "clamp(195px, min(calc(64.8vh - 191px), calc(43.4vw - 233px)), 518px)",
 ].join(", ");
 
@@ -68,7 +74,7 @@ export default function Home() {
             <img
               className={styles.keep}
               src="/images/panel-keep-940.webp"
-              srcSet="/images/panel-keep-470.webp 470w, /images/panel-keep-940.webp 940w, /images/panel-keep-1410.webp 1410w"
+              srcSet="/images/panel-keep-470.webp 470w, /images/panel-keep-700.webp 700w, /images/panel-keep-940.webp 940w, /images/panel-keep-1050.webp 1050w, /images/panel-keep-1410.webp 1410w"
               sizes={PANEL_SIZES}
               width={1410}
               height={2178}
@@ -79,7 +85,7 @@ export default function Home() {
             <img
               className={styles.skip}
               src="/images/panel-skip-940.webp"
-              srcSet="/images/panel-skip-470.webp 470w, /images/panel-skip-940.webp 940w, /images/panel-skip-1410.webp 1410w"
+              srcSet="/images/panel-skip-470.webp 470w, /images/panel-skip-700.webp 700w, /images/panel-skip-940.webp 940w, /images/panel-skip-1050.webp 1050w, /images/panel-skip-1410.webp 1410w"
               sizes={PANEL_SIZES}
               width={1410}
               height={1701}

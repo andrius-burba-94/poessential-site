@@ -46,8 +46,9 @@ Things found while testing Next.js 16.5.3 that the build must handle:
   their hashes generated after each build (step 7).
 - Every page ships about 140 KB (gzip) of framework script; modern browsers skip a further 39 KB
   legacy file. Budget fonts and pictures so the mobile Lighthouse score stays at 95 or more.
-  Budgets, measured on the home page in step 1: script 150 KB, font 55 KB, the whole page 400 KB
-  on a phone, at most 14 requests; judge Lighthouse by the median of 5 runs.
+  Budgets, measured on the home page in step 1: script 150 KB, font 55 KB, pictures 150 KB on a
+  phone and 170 KB on a computer, the whole page 400 KB on a phone, at most 14 requests; judge
+  Lighthouse by the median of 5 runs.
 - In the test build one background request returned "not found"
   (`/download/__next.download.__PAGE__.txt`), from a link to a second page. Cause, found in
   step 0: a prefetching `<Link>` asks for `{page}/__next.{page}.__PAGE__.txt`, but the export
