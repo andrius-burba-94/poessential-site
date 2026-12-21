@@ -72,7 +72,7 @@ a:focus-visible {
   margin: 0;
   font-stretch: 125%;
   font-weight: 800;
-  font-size: clamp(34px, min(3.5vw, 8.5vh), 76px);
+  font-size: clamp(34px, min(3.5vw, 8.5vh), 70px);
   line-height: 0.98;
   letter-spacing: -0.03em;
 }

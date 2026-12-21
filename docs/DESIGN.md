@@ -47,7 +47,7 @@ scale uses: width 100 to 125, weight 400 to 800. Fallback: `'Segoe UI', sans-ser
 
 | Element | Width | Weight | Size | Line height | Tracking |
 |---|---|---|---|---|---|
-| Headline | 125% | 800 | `clamp(34px, min(3.5vw, 8.5vh), 76px)` | 0.98 | -0.03em |
+| Headline | 125% | 800 | `clamp(34px, min(3.5vw, 8.5vh), 70px)` | 0.98 | -0.03em |
 | Name in the top bar | 125% | 800 | 21px | | -0.01em |
 | Sentence under the headline | 100% | 400 | `clamp(18px, 1.5vw, 23px)` | 1.45 | |
 | Main button | 100% | 800 | 18px | | |
