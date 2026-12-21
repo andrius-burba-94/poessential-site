@@ -1,0 +1,291 @@
+# Build plan for poessential.com
+
+Status on 21 December 2026: discovery, stack choice and the home-page design are done and approved
+by the owner. No production code exists. No repository exists. Nothing on the server has been
+changed.
+
+![Approved home page](../design/screenshots/home-2000x1170.png)
+
+## 1. What we are building
+
+A three-page static website that presents PoEssential, sends people to its GitHub repository and
+offers the download.
+
+| Page | Address | Content | Design status |
+|---|---|---|---|
+| Home | `/` | One window, no scrolling on a computer: what the app is, its real in-game panels, the download, five tools named in a row. On a phone: headline, panel, download, then the rest | **Approved** (direction G) |
+| Features | `/features/` | How it works in three steps, then every tool with a real picture | Needs a mockup and approval |
+| Download and safety | `/download/` | Both files with version, date, size and SHA-256; the Windows warning; what Linux needs; updates; what the app touches; what the server logs; contact | Needs a mockup and approval |
+| Not found | `/404.html` | Short message and a link home | Follows the system; no approval needed |
+
+The three-page split is proposed, not yet confirmed by the owner (open question 6). The home page's
+"See every feature" link and "here's why" link assume it.
+
+Not in this build, and not to be mentioned on the site: build guides, accounts, statistics pages.
+They come later (decisions 3, 4 and 19).
+
+## 2. Decisions already made
+
+Full history and the owner's words: [`decisions.md`](decisions.md). The ones that shape the build:
+
+- **Stack:** Next.js with static export (`output: "export"`), TypeScript, served as plain files by
+  nginx. Chosen by the owner over Astro because they already maintain other Next.js sites.
+- **Repository:** this folder becomes a new public repository, separate from the app, MIT licence.
+- **Hosting:** the owner's own server, behind its existing nginx, deployed from GitHub Actions by a
+  user that can only write this site's folder.
+- **Measurement:** server logs only. No script, no cookies.
+- **Contact:** GitHub for bugs and security reports, plus one email address (not yet chosen).
+- **Language:** English.
+
+Things found while testing Next.js 16.5.3 that the build must handle:
+
+- Static export does not work with `cacheComponents` or `partialPrefetching`, which
+  `create-next-app` now switches on. Leave both off.
+- Exported pages carry several small inline scripts, so a strict Content-Security-Policy needs
+  their hashes generated after each build (step 7).
+- Every page ships about 133 KB of compressed framework script. Budget fonts and pictures so the
+  mobile Lighthouse score stays at 95 or more.
+- In the test build one background request returned "not found"
+  (`/download/__next.download.__PAGE__.txt`), from a link to a second page. Find the cause in
+  step 1 and make sure no page logs a console error.
+- The scaffold's own `AGENTS.md` warns that this Next.js version differs from older ones. Read the
+  guides in `node_modules/next/dist/docs/` before writing code, starting with
+  `app/guides/static-exports.md`.
+
+## 3. The team
+
+The Coordinator is the main session. The eleven agents are defined in
+[`.claude/agents/`](../.claude/agents/). Builders make things; reviewers only read and report
+(the tester may also write test files).
+
+```mermaid
+flowchart LR
+  O([Owner]) -- approves gates --> C[Coordinator]
+  C --> P[planner]
+  P --> D[ui-designer]
+  D --> F[frontend-developer]
+  P --> B[backend-developer]
+  P --> V[devops-engineer]
+  F --> R{Reviews}
+  B --> R
+  V --> R
+  R --> Q[qa-tester]
+  R --> A[performance-auditor]
+  R --> E[content-editor]
+  R --> S[security-engineer]
+  Q --> K[critic]
+  A --> K
+  E --> K
+  S --> K
+  K -- findings resolved --> C
+  C -- results, then pull request on owner's yes --> O
+  M[maintainer] -. after launch .-> C
+```
+
+| Agent | Kind | Owns |
+|---|---|---|
+| `planner` | Builder | Turns a step into tasks with acceptance checks; keeps the plan and decision log current |
+| `ui-designer` | Builder | Mockups for Features and Download in the approved system; design review of built pages against the mockups |
+| `frontend-developer` | Builder | Next.js pages, components, styles, fonts, pictures, and their unit tests |
+| `backend-developer` | Builder | Release data from GitHub at build time, build scripts, the Content-Security-Policy hash step, and their tests |
+| `devops-engineer` | Builder | CI, deploy workflow, the nginx site file and DNS records as drafts, branch protection |
+| `qa-tester` | Reviewer, writes tests | Browser, layout, keyboard, accessibility and link tests; the one-window and phone checks |
+| `performance-auditor` | Reviewer | Lighthouse, page weight budgets, picture and font cost |
+| `content-editor` | Reviewer | Every sentence against the app repository; plain wording; the honesty rules |
+| `security-engineer` | Reviewer | Dependencies, headers, secrets, the deploy key, workflow permissions, server changes |
+| `critic` | Reviewer | Final gate on every pull request and every mockup: generic design, over-engineering, anything unprofessional |
+| `maintainer` | Builder, after launch | Dependency updates, release-rebuild health, certificate and uptime checks, recapturing panels |
+
+An earlier review suggested nine agents would do (folding `planner` into the Coordinator and
+`performance-auditor` into `qa-tester`). The owner asked for many agents, so all eleven stay; skip
+a reviewer for a change it has nothing to check, and say so.
+
+### Who reviews what
+
+| Change touches | Always | Also |
+|---|---|---|
+| Pages, styles, pictures | `critic`, `security-engineer`, `qa-tester` | `performance-auditor`, `content-editor`, `ui-designer` |
+| Release data or build scripts | `critic`, `security-engineer`, `qa-tester` | `content-editor` |
+| CI or deploy workflows | `critic`, `security-engineer`, `qa-tester` | |
+| Server, DNS, TLS | `security-engineer` | The owner sees every command first; reviews stay private |
+| A mockup | `critic`, `content-editor` | Then the owner |
+
+## 4. The steps
+
+One pull request each, in order. Steps 4 and 5 can run side by side once their mockups are
+approved.
+
+### Step 0: repository and skeleton
+- **Owner gate:** creating the public repository (open question 3; the owner said yes, as
+  `poessential-site`).
+- `git init` in this folder. Confirm `../private/` is outside it. Write a short public
+  `README.md` for the site repository.
+- Scaffold Next.js with TypeScript and the app router. Set `output: "export"` and
+  `trailingSlash: true`; remove `cacheComponents` and `partialPrefetching`. Pin exact versions.
+- ESLint, `tsc --noEmit`, a first CI workflow running lint, type check and build on pull requests.
+- Branch protection as `CLAUDE.md` describes.
+- **Done when:** a pull request shows green checks, and `main` refuses a direct push.
+
+### Step 1: design system and the home page
+- Design tokens as CSS custom properties from [`DESIGN.md`](DESIGN.md). Plain CSS or CSS modules;
+  no CSS framework. Avoid inline `style` attributes (they complicate the security policy in
+  step 7).
+- Archivo self-hosted as a Latin subset variable WOFF2, preloaded, `font-display: swap`.
+- Top bar, footer, buttons, the home page including its phone layout, with placeholder release
+  data from a fixture file.
+- Panels through `srcset` at one, two and three times size.
+- **Done when:** the built page matches `design/home-approved.html` side by side at 2000x1170,
+  1440x900 and 390x844 (`ui-designer` signs off); fits one window at all five desktop sizes; on
+  390x844 and 360x780 shows the panel and the download button without scrolling; works by
+  keyboard; and Lighthouse mobile is 95 or more in every category.
+
+### Step 2: full checks on every pull request
+Brought forward so every later page is checked as it is built.
+- Lint, type check, unit tests, build, Playwright (each page renders, no console errors, links
+  resolve, keyboard order, the one-window fit at five desktop sizes, the phone first-screen check,
+  no sideways scroll at 390 and 320), axe accessibility checks, Lighthouse CI with the 95
+  thresholds and weight budgets, `npm audit --audit-level=high`. Dependabot for npm and GitHub
+  Actions.
+- `qa-tester` writes the browser tests; `frontend-developer` and `backend-developer` write unit
+  tests for their own code.
+
+### Step 3: release data
+- A build-time module that reads
+  `GET https://api.github.com/repos/andrius-burba-94/PoEssential/releases/latest` and returns:
+  tag, version, published date, and for `PoEssential-Setup.exe` and
+  `PoEssential-x86_64.AppImage` the size, the `sha256:` digest and the versioned download address
+  `…/releases/download/{tag}/{name}`. (The `digest` field was checked on both files of v0.9.23.)
+- **Fail closed:** if a file is missing, a digest is absent or malformed, or the release is a
+  draft or prerelease, the build fails and the previous deploy stays live.
+- Unit tests with recorded responses: normal, missing file, missing digest, malformed digest,
+  prerelease, rate-limited.
+- In CI send the workflow's `GITHUB_TOKEN` with the request.
+- Find and fix the "not found" background request noted above if step 1 did not.
+- **Done when:** home shows the live version, date and checksum, and a broken fixture fails the
+  build with a clear message.
+
+### Step 4: Download and safety page
+- **Owner gates:** the mockup first; and ask open questions 1 and 2 before writing the contact and
+  privacy text.
+- Both files with full SHA-256 and a copy button, plain steps to check a checksum on Windows
+  (`Get-FileHash`) and Linux (`sha256sum`), the Windows warning explained, Linux needs, updates,
+  what the app touches, "All versions on GitHub".
+- At the foot: what the server logs and for how long, and the contact address.
+- **Done when:** every statement is confirmed by `content-editor` against the app's README and
+  `SECURITY.md`.
+
+### Step 5: Features page
+- **Owner gate:** the mockup first.
+- Three steps, then each tool with one sharp real picture. Capture fresh pictures from the app's
+  preview where the existing ones are small or carry a burned-in caption or cursor.
+- **Done when:** no picture is shown larger than its file, and the checks from step 2 pass.
+
+### Step 6: site furniture
+- Not-found page, favicon from `design/assets/icon.png`, page titles and descriptions, an Open
+  Graph picture, `robots.txt`, `sitemap.xml`, canonical addresses on the bare domain.
+
+### Step 7: security headers
+- After each build, compute the SHA-256 of every inline script and inline `<style>` block per page
+  and write a `<meta http-equiv="Content-Security-Policy">` as the first element after
+  `<meta charset>` in that page's `<head>`, before any script.
+- Hashes do not cover inline `style` attributes. Avoid them in our code. If the framework emits
+  some, `security-engineer` decides between allowing `'unsafe-inline'` for styles only, or another
+  route, and records why.
+- The server sends the rest as fixed headers: `Strict-Transport-Security`,
+  `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and a
+  `Content-Security-Policy` header carrying `frame-ancestors 'none'; base-uri 'self';
+  form-action 'none'` (these three do not work from a meta tag).
+- This split is a recommendation, not a tested fact. `security-engineer` must confirm it in
+  Chrome, Firefox and WebKit with no console violations, or propose a better one.
+- **Done when:** no `'unsafe-inline'` for scripts, no violations on any page, and an automated
+  test fails if an exported page has an inline script whose hash is not in its policy.
+
+### Step 8: server and first deploy
+- **Owner gate for every server command, for DNS, and for the launch.** The full runbook is
+  `../private/deploy-runbook.md`; it is private because it describes the server. Nothing from it
+  goes into this repository.
+- In the repository: the deploy workflow. It builds in GitHub Actions, connects with a host key
+  pinned in a repository secret (never fetched at deploy time), copies the exported files with
+  `rsync --delete --delay-updates`, then requests the live home page and fails unless it returns
+  200 with the expected version. Rollback is running the same workflow by hand on an earlier
+  commit. Until the owner gives a standing yes, it runs only by hand.
+- **Done when:** the owner has said "go", the site answers on HTTPS for both `poessential.com` and
+  `www` (which redirects), over IPv4 and IPv6, the runbook's checks on the server's other sites
+  pass, and the certificate renews in a dry run.
+
+### Step 9: keeping downloads current
+- How the app publishes: its release workflow uploads a **draft**, and the owner signs and
+  publishes it from their own PC. So there is no release event in the app repository to hook into,
+  and the app repository needs no change.
+- A scheduled workflow in this repository asks GitHub every 30 minutes for the latest release and
+  rebuilds and deploys only when the tag differs from the one live. No token needed beyond the
+  workflow's own.
+- GitHub may delay scheduled runs, and switches them off after 60 days without repository
+  activity. The maintainer checks this monthly; a manual trigger is always there.
+- Release-triggered rebuilds run only the build, the release-data checks and the deploy, so a flaky
+  browser test cannot hold back a new download.
+- **Owner gate:** this is an automatic deploy, so it needs the standing yes from `CLAUDE.md`.
+- **Done when:** publishing an app release updates the site within about an hour without anyone
+  touching it.
+
+### After launch
+- Statistics from the access log. The owner asked for dashboards (Grafana and Loki were named);
+  an earlier review suggested starting with a lighter report (GoAccess). Present both with their
+  running cost and let the owner choose. This adds services to a shared server, so it has its own
+  approval.
+- `maintainer` takes over the routine in section 7.
+
+## 5. Verification before launch
+
+Run by the reviewers, results shown to the owner in one summary:
+
+- `qa-tester`: Chrome, Firefox, WebKit, and phone sizes; keyboard only; a screen reader pass on
+  the home page; every link; the five desktop sizes and the phone first-screen check.
+- `performance-auditor`: Lighthouse mobile and desktop on all pages; weight per page; the home
+  page on a slow connection profile.
+- `security-engineer`: dependency audit, headers on the live responses, TLS configuration, the
+  deploy key's limits, no secrets or private details in the repository history.
+- `content-editor`: every claim on every page against the app repository on that day.
+- `critic`: the whole site once more, at 2000 pixels wide and on a phone.
+
+## 6. Definition of done for the whole build
+
+- Three pages live on `https://poessential.com`, the home page as approved.
+- Downloads always match the latest release, with version, date and checksum.
+- Lighthouse 95 or more in every category on the mobile test, on every page.
+- No cookies, no third-party requests, no console errors.
+- CI green on `main`; branch protection on; decision log current.
+- The owner has seen the verification summary and said the launch is done.
+
+## 7. Maintenance routine
+
+| When | What | Who |
+|---|---|---|
+| Each app release | Confirm the site rebuilt and shows the new version and checksum | `maintainer` |
+| Weekly | Review Dependabot pull requests; run the full checks; prepare patch updates for review | `maintainer`, `security-engineer` |
+| Monthly | Certificate renewal dry run; Lighthouse on the live site; broken-link check; confirm the scheduled rebuild is still enabled | `maintainer` |
+| When the app's panel or wording changes | Recapture the panels; compare the site's wording with the README | `maintainer`, `content-editor` |
+| On a Next.js security advisory | Assess and patch within a day | `security-engineer` |
+
+The maintainer prepares branches; the Coordinator asks the owner before opening or merging any
+pull request, as for every other change.
+
+## 8. Open questions for the owner
+
+Ask these in plain English, at the point they are needed, not all at once.
+
+1. **Contact address.** Which address should the site show, and where is mail for the domain
+   handled? The domain has no mail set up today. Ask before step 4.
+2. **Server logs.** How long should access logs be kept, and may visitor addresses be shortened so
+   they do not identify anyone? Ask before step 4.
+3. **Repository name.** Answered: `poessential-site` (decision 25).
+4. **Statistics.** A light report or full dashboards? After launch.
+5. **The README says the installer "isn't signed yet".** The site says "unsigned", by the owner's
+   decision. Mention it once so they can align the README if they wish.
+6. **Three pages.** Home, Features, and Download and safety. Confirm when showing the first of the
+   two new mockups.
+7. **Item pictures in screenshots.** The app shows the game's item pictures in its own windows.
+   Confirm that screenshots of the app showing them are fine on the site. Ask before step 5.
+
+At launch, also remind the owner, once and in chat only, of the server risks listed at the end of
+`../private/server-notes.md`. Change none of them unasked.

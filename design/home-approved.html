@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoEssential home, approved mockup (direction G)</title>
+<!-- Approved by the owner on 21 December 2026; phone layout revised the same day. Reference only: the real site is built in Next.js and self-hosts its font. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+a:focus-visible{outline:3px solid #f2c46a;outline-offset:3px}
+.cta{transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s}
+.cta:hover{transform:translateY(-2px);box-shadow:0 18px 30px -14px rgba(0,0,0,.9)}
+.ghost:hover{background:rgba(255,255,255,.07)}
+nav a:hover{color:#fff}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+.rise{animation:rise .9s cubic-bezier(.16,1,.3,1) backwards}
+@media (max-width: 900px){.skip-panel{display:none !important}}
+@media (max-width: 700px){
+.nav{padding:12px 0 2px !important}
+.navlinks{gap:4px 20px !important;font-size:14px !important}
+.hero{flex-direction:column !important;flex-wrap:nowrap !important;align-items:stretch !important;justify-content:flex-start !important;gap:14px !important;padding:18px 0 20px !important}
+.lead{display:contents !important}
+.h{order:1;font-size:clamp(30px, 8.6vw, 38px) !important}
+.fig{order:2;gap:6px !important}
+.btns{order:3}
+.s{order:4;font-size:17px !important}
+.fine{order:5;font-size:14px !important}
+.crop{max-height:min(46vh, 340px);overflow:hidden;border-radius:8px;-webkit-mask-image:linear-gradient(#000 80%, transparent);mask-image:linear-gradient(#000 80%, transparent)}
+.keep{width:100% !important;height:auto !important;min-height:0 !important;filter:none !important}
+.btns .cta{flex:1 1 auto;justify-content:center}
+}
+
+@media (prefers-reduced-motion: reduce){.rise{animation:none}.cta{transition:none}.cta:hover{transform:none}}
+::selection{background:#f2c46a;color:#0b0c0e}
+</style>
+</head>
+<body>
+<div id="top" style="box-sizing: border-box; min-height: 100vh; display: flex; flex-direction: column; color: #f4f5f6; font-family: 'Archivo', 'Segoe UI', sans-serif; font-size: 17px; line-height: 1.5; padding: 0 max(clamp(20px, 4vw, 72px), calc((100vw - 1640px) / 2)); background-color: #0a0b0d; background-image: radial-gradient(52vw 62vh at 72% 46%, rgba(242,170,76,.26), rgba(242,170,76,.06) 55%, transparent 72%)">
+
+<nav class="nav" aria-label="Main" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 32px; padding: clamp(14px, 2.4vh, 28px) 0 8px">
+<a href="#top" style="display: inline-flex; align-items: center; gap: 12px; font-stretch: 125%; font-weight: 800; font-size: 21px; letter-spacing: -0.01em; text-decoration: none"><span aria-hidden="true" style="width: 11px; height: 11px; background: #f2c46a; transform: rotate(45deg)"></span>PoEssential</a>
+<div class="navlinks" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; font-size: 16px; font-weight: 500; color: #c9ccd2">
+<a href="#features" style="text-decoration: none">Features</a>
+<a href="#download" style="text-decoration: none">Download and safety</a>
+<a href="https://github.com/andrius-burba-94/PoEssential" style="text-decoration: none">GitHub</a>
+</div>
+</nav>
+
+<main class="hero" style="flex: 1 1 auto; min-height: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px clamp(32px, 5vw, 96px); padding: 8px 0">
+
+<div class="lead" style="flex: 1 1 400px; max-width: 760px; min-width: 0; display: flex; flex-direction: column; gap: clamp(14px, 2.6vh, 28px)">
+<h1 class="h" style="margin: 0; font-stretch: 125%; font-weight: 800; font-size: clamp(34px, min(3.5vw, 8.5vh), 76px); line-height: 0.98; letter-spacing: -0.03em">Follow your <span style="color: #f2c46a; white-space: nowrap">build guide</span> <span style="white-space: nowrap">while you play.</span></h1>
+<p class="s" style="margin: 0; font-size: clamp(18px, 1.5vw, 23px); line-height: 1.45; color: #cfd2d8; max-width: 30em">Hover an item in Path of Exile 1 or 2, press one key, and know whether to keep it. Checked against your build guide, with numbers from Path of Building.</p>
+<div class="btns" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 4px">
+<a class="cta" href="https://github.com/andrius-burba-94/PoEssential/releases/download/v0.9.23/PoEssential-Setup.exe" style="display: inline-flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 24px; border-radius: 12px; background: #f2c46a; color: #15110a; font-weight: 800; font-size: 18px; white-space: nowrap; text-decoration: none; box-shadow: 0 10px 22px -12px rgba(0,0,0,.9)"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8"></path><path d="M4.5 7L8 10.5 11.5 7"></path><path d="M3 13.5h10"></path></svg>Download for Windows</a>
+<a class="ghost" href="https://github.com/andrius-burba-94/PoEssential/releases/download/v0.9.23/PoEssential-x86_64.AppImage" style="display: inline-flex; align-items: center; min-height: 60px; padding: 0 20px; border-radius: 12px; box-shadow: inset 0 0 0 1px #50545c; font-weight: 700; font-size: 16px; white-space: nowrap; text-decoration: none">Linux AppImage</a>
+</div>
+<p class="fine" style="margin: 0; font-size: 15px; line-height: 1.6; color: #a9adb6; font-variant-numeric: tabular-nums">Free and open source · Version 0.9.23, 20 December 2026 · <span style="white-space: nowrap">SHA-256 27df03e6…5f678705</span><br>One key press, one item copy; nothing reads the game's memory. Windows may warn about the unsigned installer: <a href="#download" style="text-underline-offset: 4px">here's why</a>.</p>
+</div>
+
+<figure class="fig" style="flex: 0 1 auto; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div class="crop" style="display: flex; align-items: flex-start">
+<img class="rise keep" src="assets/panel-keep.webp" alt="The in-game panel for a ring: Keep, a strong match, with full DPS up 5.8 percent, life up 68 and EHP up 3.1 percent, and the guide's stats ticked off" width="1410" height="2178" style="position: relative; z-index: 2; display: block; height: min(calc(100vh - 296px), 800px); min-height: 300px; width: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(0 36px 60px rgba(0,0,0,.75))">
+<img class="rise skip-panel" src="assets/panel-skip.webp" alt="The in-game panel for a body armour: Skip, fire resistance below the cap, with full DPS down 14.9 percent" width="1410" height="1701" style="position: relative; z-index: 1; display: block; height: calc(min(calc(100vh - 296px), 800px) * 0.781); min-height: 234px; width: auto; margin: 9vh 0 0 -22%; filter: brightness(.62) drop-shadow(0 30px 50px rgba(0,0,0,.7)); animation-delay: .14s">
+</div>
+<figcaption style="font-size: 13px; color: #a9adb6">The in-game panel, drawn by the app's own code with its sample items.</figcaption>
+</figure>
+
+</main>
+
+<div style="border-top: 1px solid #23262b; padding: clamp(12px, 2vh, 22px) 0 6px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px 28px">
+<div><div style="font-weight: 700; font-size: 16px">Item check</div><div style="font-size: 14px; line-height: 1.4; color: #a9adb6">Keep, Craft, Maybe or Skip, and why.</div></div>
+<div><div style="font-weight: 700; font-size: 16px">Passive tree</div><div style="font-size: 14px; line-height: 1.4; color: #a9adb6">Your tree beside the guide's.</div></div>
+<div><div style="font-weight: 700; font-size: 16px">Guide gap</div><div style="font-size: 14px; line-height: 1.4; color: #a9adb6">Why you're weaker, and what to fix first.</div></div>
+<div><div style="font-weight: 700; font-size: 16px">Patch impact</div><div style="font-size: 14px; line-height: 1.4; color: #a9adb6">What an update changed for your build.</div></div>
+<div><div style="font-weight: 700; font-size: 16px">Loot filter</div><div style="font-size: 14px; line-height: 1.4; color: #a9adb6">Highlights your build's bases and uniques.</div></div>
+<a href="#features" style="align-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; font-size: 16px; color: #f2c46a; text-underline-offset: 6px">See every feature<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10"></path><path d="M9 4l4 4-4 4"></path></svg></a>
+</div>
+
+<footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; padding: 8px 0 14px; font-size: 13px; color: #a9adb6">
+<span>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 6px 24px"><a href="https://github.com/andrius-burba-94/PoEssential/blob/main/LICENSE" style="text-underline-offset: 4px">MIT License</a><a href="#download" style="text-underline-offset: 4px">Privacy and contact</a></span>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Test and audit output
+coverage/
+playwright-report/
+test-results/
+.lighthouseci/
+
+# Local settings and secrets: never committed
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+*.pem
+*.key
+
+# Operating system files
+.DS_Store
+Thumbs.db
