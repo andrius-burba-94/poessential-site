@@ -38,9 +38,20 @@ function markStops() {
   };
 }
 
-/** What has focus now, and how its focus ring looks. */
+/** What has focus now, and how its focus ring looks, once any scroll to it has finished. */
 async function focused(page: Page) {
-  return page.evaluate((outside) => {
+  return page.evaluate(async (outside) => {
+    // WebKit scrolls a newly focused element into view a moment after focus moves, not at once
+    // as Chromium does, so measuring straight away reads the old scroll position. Wait for the
+    // scroll position to hold still for two frames (at most about a second).
+    const frame = () => new Promise((done) => requestAnimationFrame(done));
+    let last = "";
+    for (let i = 0, still = 0; i < 60 && still < 2; i++) {
+      await frame();
+      const now = `${scrollX},${scrollY}`;
+      still = now === last ? still + 1 : 0;
+      last = now;
+    }
     const el = document.activeElement as HTMLElement | null;
     if (!el || el === document.body || el === document.documentElement) return { label: outside };
     const style = getComputedStyle(el);

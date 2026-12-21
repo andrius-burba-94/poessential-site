@@ -16,7 +16,8 @@
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
-  flex-wrap: wrap;
+  /* Side by side the text and the panels never wrap; the stacked layout below opts back in. */
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 32px clamp(32px, 5vw, 96px);
@@ -26,10 +27,18 @@
 .lead {
   flex: 1 1 400px;
   max-width: 760px;
-  min-width: 0;
+  /* Never narrower than the button row (which does not wrap): if text renders wider, as it does
+     on some systems, the figure gives up width from its empty right-hand side instead. */
+  min-width: min-content;
   display: flex;
   flex-direction: column;
   gap: clamp(14px, 2.6vh, 28px);
+}
+
+/* The headline's unbreakable lines must not count towards the column's minimum width above (at
+   2000px wide "while you play." is wider than the column and overhangs the gap, as approved). */
+.headline {
+  contain: inline-size;
 }
 
 .gold {
@@ -43,7 +52,7 @@
 
 .buttons {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 12px;
   padding-top: 4px;
@@ -210,6 +219,15 @@
   }
 }
 
+/* Up to 1279px wide the caption never sets the figure's width: on short windows its one line is
+   wider than the panels and would narrow the text column. It wraps instead. (At 1280px and up the
+   approved sizes keep it on one line.) */
+@media (min-width: 1001px) and (max-width: 1279px) {
+  .caption {
+    contain: inline-size;
+  }
+}
+
 /* Short windows narrower than 1280px: the feature row would wrap to two rows (six items need
    about 1160px) and push the page past the window. Keep it on one row; the link takes its own
    width and the five items share the rest. */
@@ -235,6 +253,10 @@
     );
 
     padding-top: 32px;
+  }
+
+  .hero {
+    flex-wrap: wrap;
   }
 
   .lead {
@@ -269,6 +291,7 @@
 
   .buttons {
     order: 3;
+    flex-wrap: wrap;
   }
 
   .sentence {
