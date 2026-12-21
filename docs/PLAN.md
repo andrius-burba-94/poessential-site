@@ -1,8 +1,8 @@
 # Build plan for poessential.com
 
 Status on 21 December 2026: discovery, stack choice and the home-page design are done and approved
-by the owner. No production code exists. No repository exists. Nothing on the server has been
-changed.
+by the owner. The public repository `andrius-burba-94/poessential-site` exists and step 0 is in
+progress. Nothing on the server has been changed.
 
 ![Approved home page](../design/screenshots/home-2000x1170.png)
 
