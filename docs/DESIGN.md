@@ -42,12 +42,12 @@ Contrast on the page background, roughly: text 18:1, secondary 13:1, muted 7.5:1
 
 ## Type
 
-One family: **Archivo** (variable, width 62 to 125, weight 400 to 900), self-hosted as a subset
-WOFF2. Fallback: `'Segoe UI', sans-serif`.
+One family: **Archivo** (variable), self-hosted as one subset WOFF2 trimmed to the range the type
+scale uses: width 100 to 125, weight 400 to 800. Fallback: `'Segoe UI', sans-serif`.
 
 | Element | Width | Weight | Size | Line height | Tracking |
 |---|---|---|---|---|---|
-| Headline | 125% | 800 | `clamp(34px, min(3.5vw, 8.5vh), 76px)` | 0.98 | -0.03em |
+| Headline | 125% | 800 | `clamp(34px, min(3.5vw, 8.5vh), 70px)` | 0.98 | -0.03em |
 | Name in the top bar | 125% | 800 | 21px | | -0.01em |
 | Sentence under the headline | 100% | 400 | `clamp(18px, 1.5vw, 23px)` | 1.45 | |
 | Main button | 100% | 800 | 18px | | |

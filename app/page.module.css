@@ -1,0 +1,321 @@
+/* Home page. Values from docs/DESIGN.md and design/home-approved.html. */
+
+/* The warm light sits behind the panels, on the home page only. The page column (layout) is
+   transparent, so the light goes on the body when it holds this page. */
+:global(body):has(.hero) {
+  background-image: var(--light);
+}
+
+.hero {
+  /* The width term keeps the panel beside the text on tall, narrow windows; at the five target
+     sizes the height term is the smaller one, so the panel is as approved. */
+  --panel-h: min(calc(100vh - 296px), 800px, calc(67vw - 360px));
+  /* Width over height of the panel pictures (1410 / 2178). PANEL_SIZES in page.tsx assumes it. */
+  --panel-ratio: 0.6474;
+
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px clamp(32px, 5vw, 96px);
+  padding: 8px 0;
+}
+
+.lead {
+  flex: 1 1 400px;
+  max-width: 760px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.6vh, 28px);
+}
+
+.gold {
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.main,
+.outline {
+  display: inline-flex;
+  align-items: center;
+  min-height: 60px;
+  border-radius: 12px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.main {
+  gap: 12px;
+  padding: 0 24px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-weight: 800;
+  font-size: 18px;
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.9);
+  transition: transform 0.2s var(--ease-out);
+}
+
+.main:hover {
+  transform: translateY(-2px);
+}
+
+.outline {
+  padding: 0 20px;
+  box-shadow: inset 0 0 0 1px var(--outline);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.outline:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.fine {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fine a {
+  text-underline-offset: 4px;
+}
+
+.figure {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.crop {
+  display: flex;
+  align-items: flex-start;
+}
+
+.keep,
+.skip {
+  position: relative;
+  display: block;
+  width: auto;
+  animation: rise 0.9s var(--ease-out) backwards;
+  /* Own compositor layer from the start, so the rise does not cost a main-thread task. */
+  will-change: transform, opacity;
+}
+
+/* Fixed to the masters' shape, so the size does not move by a fraction of a pixel with whichever
+   srcset file the browser picks. */
+.keep {
+  z-index: 2;
+  aspect-ratio: 1410 / 2178;
+  height: var(--panel-h);
+  min-height: 300px;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 36px 60px rgba(0, 0, 0, 0.75));
+}
+
+/* Tucks behind the Keep panel: 0.781 of its height, lower by 9vh, pulled left by 22%. */
+.skip {
+  z-index: 1;
+  aspect-ratio: 1410 / 1701;
+  height: calc(var(--panel-h) * 0.781);
+  min-height: 234px;
+  margin: 9vh 0 0 -22%;
+  filter: brightness(0.62) drop-shadow(0 30px 50px rgba(0, 0, 0, 0.7));
+  animation-delay: 0.14s;
+}
+
+/* Starts at 0.01, not 0: Chrome does not count a fully transparent picture as painted, so a fade
+   from 0 holds back the Largest Contentful Paint until the animation is nearly over. 1% looks the
+   same as 0 on this background. */
+@keyframes rise {
+  from {
+    opacity: 0.01;
+    transform: translateY(22px);
+  }
+}
+
+.caption {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 12px 28px;
+  padding: clamp(12px, 2vh, 22px) 0 6px;
+  border-top: 1px solid var(--hairline);
+}
+
+.featureTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.featureText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.more {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--gold);
+  text-underline-offset: 6px;
+}
+
+/* From 901 to 1000px the panels sit at their 300px floor and two things make the figure claim more
+   width than the panels show, which squeezes the buttons onto two rows (or wraps the panel under
+   the text at 901-905px): the caption's one-line width, and the -22% overlap, a share of the
+   figure's width that does not count when the row is laid out. Here the caption wraps to the
+   panels' width and the overlap is the same distance as a length (0.22 x 2 panel widths, a panel
+   being 0.6474 of its height). Wider windows are unchanged. The overlap also stays a length
+   when the panels are stacked in this range (below). */
+@media (min-width: 901px) and (max-width: 1000px) {
+  .skip {
+    margin-left: calc(max(var(--panel-h), 300px) * var(--panel-ratio) * -0.44);
+  }
+
+  .caption {
+    contain: inline-size;
+  }
+}
+
+/* Short windows narrower than 1280px: the feature row would wrap to two rows (six items need
+   about 1160px) and push the page past the window. Keep it on one row; the link takes its own
+   width and the five items share the rest. */
+@media (min-width: 901px) and (max-width: 1279px) and (max-height: 700px) {
+  .features {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+    column-gap: 20px;
+  }
+}
+
+/* Stacked: from 701 to 900px wide, and up to 1000px when the window is at least as tall as it is
+   wide (a window snapped to half a screen), the panels go under the text at full height, lined up
+   with the text, so their writing stays readable. The headline keeps clear of the top bar. */
+@media (min-width: 701px) and (max-width: 900px),
+  (min-width: 701px) and (max-width: 1000px) and (max-aspect-ratio: 1/1) {
+  .hero {
+    /* No width term beside the text here. On short windows the page scrolls anyway, so the panel
+       may grow by width (up to 600px) rather than sit at its 300px floor. The last term keeps both
+       panels inside the column (the overlap is 22% of the figure's width). */
+    --panel-h: min(
+      max(min(calc(100vh - 296px), 800px), min(70vw, 600px)),
+      calc((100vw - 2 * var(--side)) * 0.94)
+    );
+
+    padding-top: 32px;
+  }
+
+  .lead {
+    flex-basis: 100%;
+  }
+}
+
+/* Phone: headline, panel, download, then the rest (decision 23). */
+@media (max-width: 700px) {
+  .hero {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 18px 0 20px;
+  }
+
+  /* The lead's children join the hero column so the panel can sit between them. */
+  .lead {
+    display: contents;
+  }
+
+  .headline {
+    order: 1;
+  }
+
+  .figure {
+    order: 2;
+    gap: 6px;
+  }
+
+  .buttons {
+    order: 3;
+  }
+
+  .sentence {
+    order: 4;
+  }
+
+  .fine {
+    order: 5;
+    font-size: 14px;
+  }
+
+  .skip {
+    display: none;
+  }
+
+  .crop {
+    max-height: min(46vh, 340px);
+    overflow: hidden;
+    border-radius: 8px;
+    mask-image: linear-gradient(#000 80%, transparent);
+  }
+
+  .keep {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    filter: none;
+  }
+
+  .main {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .keep,
+  .skip {
+    animation: none;
+    will-change: auto;
+  }
+
+  .main {
+    transition: none;
+  }
+
+  .main:hover {
+    transform: none;
+  }
+}

@@ -7,10 +7,10 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <main>
-      <h1>Page not found</h1>
-      <p>There&apos;s nothing at this address.</p>
-      <p>
+    <main className="notfound">
+      <h1 className="display">Page not found</h1>
+      <p className="intro">There&apos;s nothing at this address.</p>
+      <p className="notfound-home">
         {/* No prefetch: the export names prefetch files differently from what the router asks for. */}
         <Link href="/" prefetch={false}>
           Go to the home page

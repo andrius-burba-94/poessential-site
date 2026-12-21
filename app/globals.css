@@ -1,0 +1,118 @@
+/* Design tokens and base styles. Values from docs/DESIGN.md. */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo-variable-latin.woff2") format("woff2");
+  /* The file is pinned to the ranges the type scale uses. */
+  font-stretch: 100% 125%;
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --page: #0a0b0d;
+  --text: #f4f5f6;
+  --text-secondary: #cfd2d8;
+  --text-muted: #a9adb6;
+  --nav: #c9ccd2;
+  --hairline: #23262b;
+  --outline: #50545c;
+  --gold: #f2c46a;
+  --on-gold: #15110a;
+  --selection-text: #0b0c0e;
+  --light: radial-gradient(
+    52vw 62vh at 72% 46%,
+    rgba(242, 170, 76, 0.26),
+    rgba(242, 170, 76, 0.06) 55%,
+    transparent 72%
+  );
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --side: max(clamp(20px, 4vw, 72px), calc((100vw - 1640px) / 2));
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--page);
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: "Archivo", "Segoe UI", sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--selection-text);
+}
+
+/* Shared text styles: the headline and the sentence under it, on the home and not-found pages. */
+.display {
+  margin: 0;
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: clamp(34px, min(3.5vw, 8.5vh), 70px);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+.intro {
+  margin: 0;
+  max-width: 30em;
+  font-size: clamp(18px, 1.5vw, 23px);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 700px) {
+  .display {
+    font-size: clamp(30px, 8.6vw, 38px);
+  }
+
+  .intro {
+    font-size: 17px;
+  }
+}
+
+/* Not-found page. Kept here rather than in a CSS module, so the home page does not
+   preload a stylesheet it never uses. */
+.notfound {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(14px, 2.6vh, 28px);
+  padding: 32px 0;
+}
+
+.notfound-home {
+  margin: 0;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--gold);
+}
+
+.notfound-home a {
+  text-underline-offset: 6px;
+}
