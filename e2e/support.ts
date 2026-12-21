@@ -9,6 +9,7 @@ export const GGG_SENTENCE =
 export const PAGES = [
   { name: "the home page", path: "/", status: 200 },
   { name: "the not-found page", path: "/no-such-page/", status: 404 },
+  { name: "the Download page", path: "/download/", status: 200 },
 ] as const;
 
 export interface Screen {
@@ -19,6 +20,62 @@ export interface Screen {
   dpr?: number;
 }
 
+const phone = (width: number, height: number): Screen => ({ width, height, mobile: true });
+
+/**
+ * The window sizes every sweep checks (decision 37): the edges of the home page's layout
+ * (900/901 and 1000/1001 wide, 1279/1280, 600/650/700 tall), plus common and odd screens.
+ */
+export const SWEEP_SIZES: Screen[] = [
+  // The edges of the one-window layout.
+  ...[901, 1000, 1001, 1279, 1280].flatMap((width) =>
+    [600, 650, 700].map((height) => ({ width, height })),
+  ),
+  // Netbooks, laptops and desktops.
+  { width: 1024, height: 600 },
+  { width: 1024, height: 650 },
+  { width: 1024, height: 768 },
+  { width: 1100, height: 620 },
+  { width: 1280, height: 720 },
+  { width: 1280, height: 1024 },
+  { width: 1366, height: 768 },
+  { width: 1440, height: 900 },
+  { width: 1512, height: 982 },
+  { width: 1600, height: 900 },
+  { width: 1680, height: 1050 },
+  { width: 1920, height: 1080 },
+  { width: 2000, height: 1170 },
+  // Wide and very large.
+  { width: 2560, height: 1440 },
+  { width: 3440, height: 1440 },
+  { width: 3840, height: 2160 },
+  // Too short for one window: may scroll, must not break.
+  { width: 1280, height: 520 },
+  { width: 1366, height: 560 },
+  // Just below the side-by-side layout, and half-screen windows.
+  { width: 900, height: 600 },
+  { width: 900, height: 1000 },
+  { width: 701, height: 600 },
+  { width: 960, height: 1040 },
+  { width: 960, height: 1080 },
+  { width: 1000, height: 1000 },
+  { width: 1001, height: 1000 },
+  // Portrait tablets and monitors.
+  { width: 768, height: 1024 },
+  { width: 800, height: 1280 },
+  { width: 1080, height: 1920 },
+  // Phones, upright and on their side.
+  phone(320, 568),
+  phone(320, 640),
+  phone(360, 780),
+  phone(375, 667),
+  phone(390, 844),
+  phone(412, 915),
+  phone(667, 375),
+  phone(844, 390),
+  phone(932, 430),
+];
+
 export const DESKTOP: Screen = { width: 1440, height: 900 };
 export const PHONE: Screen = { width: 390, height: 844, mobile: true };
 
@@ -27,6 +84,7 @@ export const sizeName = (s: Screen) =>
 
 interface Options {
   reducedMotion?: "reduce" | "no-preference";
+  javaScriptEnabled?: boolean;
 }
 
 export const test = base.extend<{
@@ -45,6 +103,7 @@ export const test = base.extend<{
         isMobile: mobile,
         hasTouch: mobile,
         reducedMotion: options.reducedMotion ?? "no-preference",
+        javaScriptEnabled: options.javaScriptEnabled ?? true,
       });
       contexts.push(context);
       return context.newPage();
@@ -119,7 +178,12 @@ export function contrastProblems(): ContrastProblem[] {
     return (hi + 0.05) / (lo + 0.05);
   };
   const page = parse(getComputedStyle(document.documentElement).backgroundColor);
-  const lit = getComputedStyle(document.body).backgroundImage.includes("gradient");
+  // The light is on the body (home page) or drawn by a ::before (Download page).
+  const lit = [document.body, ...document.body.querySelectorAll("*")].some((el) =>
+    [null, "::before", "::after"].some((part) =>
+      getComputedStyle(el, part).backgroundImage.includes("radial-gradient"),
+    ),
+  );
   const pageBackgrounds: RGBA[] = lit ? [page, over([242, 170, 76, 0.26], page)] : [page];
 
   /** The backgrounds behind an element: its nearest painted ancestor, else the page. */
@@ -243,4 +307,49 @@ export function measureHome(): Layout {
     linuxButton: box(linux),
     buttonLines: [lines(windows), lines(linux)],
   };
+}
+
+/**
+ * Whether anything sticks out past the window's left or right edge. The page column clips
+ * sideways overflow (so the Download page's light cannot scroll the page), which also means the
+ * page's own width cannot show a spill: every visible box and line of text is checked instead.
+ * Runs inside the page, so it must stand alone.
+ */
+export function measureSideways() {
+  const doc = document.documentElement;
+  const width = doc.clientWidth;
+  const outside: string[] = [];
+  // Hidden from sight: not rendered (closed fold-out, display or visibility), or inside a box clipped
+  // away, as screen-reader-only labels are. Their text may lie anywhere without being seen.
+  const unseen = (el: Element | null) => {
+    if (!el || !el.checkVisibility({ visibilityProperty: true })) return true;
+    for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.clipPath !== "none") return true;
+      const r = e.getBoundingClientRect();
+      if (s.overflow !== "visible" && (r.width <= 1 || r.height <= 1)) return true;
+    }
+    return false;
+  };
+  const range = document.createRange();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent?.trim() || node.parentElement?.closest("script, style")) continue;
+    if (unseen(node.parentElement)) continue;
+    range.selectNodeContents(node);
+    for (const r of range.getClientRects()) {
+      if (r.width > 1 && (r.left < -0.5 || r.right > width + 0.5)) {
+        outside.push(`text "${node.textContent.trim().slice(0, 30)}"`);
+        break;
+      }
+    }
+  }
+  for (const el of document.body.querySelectorAll("a, button, summary, code, img, li, h1, h2, p")) {
+    if (unseen(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && (r.left < -0.5 || r.right > width + 0.5)) {
+      outside.push(`<${el.tagName.toLowerCase()}> "${(el.textContent ?? "").trim().slice(0, 30)}"`);
+    }
+  }
+  return { docWidth: doc.scrollWidth, winWidth: width, outside };
 }

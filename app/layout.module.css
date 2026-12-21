@@ -4,6 +4,9 @@
   display: flex;
   flex-direction: column;
   padding: 0 var(--side);
+  /* The Download page's warm light is wider than the window; it must not scroll sideways. The
+     column spans the whole window, so nothing visible inside it is clipped. */
+  overflow-x: clip;
 }
 
 .topbar {
@@ -47,7 +50,8 @@
   text-decoration: none;
 }
 
-.links a:hover {
+.links a:hover,
+.links a[aria-current] {
   color: #fff;
 }
 

@@ -222,6 +222,9 @@ Brought forward so every later page is checked as it is built.
   `rsync --delete --delay-updates`, then requests the live home page and fails unless it returns
   200 with the expected version. Rollback is running the same workflow by hand on an earlier
   commit. Until the owner gives a standing yes, it runs only by hand.
+- Visit logs as the Download page promises (decision 44): full for 30 days, then addresses
+  shortened (for example the last part of an IPv4 address and most of an IPv6 address zeroed) and
+  kept up to a year, then deleted.
 - The deploy workflow builds the site itself from the commit it deploys. It never takes files from
   a pull request's run (security review of step 2).
 - Compression must match what Lighthouse CI measured: nginx's default `gzip_comp_level 1` makes the
@@ -293,16 +296,16 @@ pull request, as for every other change.
 
 Ask these in plain English, at the point they are needed, not all at once.
 
-1. **Contact address.** Which address should the site show, and where is mail for the domain
-   handled? The domain has no mail set up today. Ask before step 4.
-2. **Server logs.** How long should access logs be kept, and may visitor addresses be shortened so
-   they do not identify anyone? Ask before step 4.
+1. **Contact address.** Answered: contact@poessential.com (decision 43). The domain already receives
+   mail; the mailbox must exist before launch.
+2. **Server logs.** Answered: in full for 30 days, then with addresses shortened for up to a year
+   (decision 44). Set up the server's log rotation and shortening to match in step 8.
 3. **Repository name.** Answered: `poessential-site` (decision 25).
 4. **Statistics.** A light report or full dashboards? After launch.
 5. **The README says the installer "isn't signed yet".** The site says "unsigned", by the owner's
    decision. Mention it once so they can align the README if they wish.
-6. **Three pages.** Home, Features, and Download and safety. Confirm when showing the first of the
-   two new mockups.
+6. **Three pages.** Home, Features and Download ("and safety" dropped, decisions 38 and 42).
+   Confirm when showing the Features mockup.
 7. **Item pictures in screenshots.** The app shows the game's item pictures in its own windows.
    Confirm that screenshots of the app showing them are fine on the site. Ask before step 5.
 

@@ -3,10 +3,13 @@ import { DESKTOP, PAGES, expect, test } from "./support";
 // Pages linked to but not built yet. Features is step 5 and Download is step 4 of docs/PLAN.md:
 // in the pull request that builds each, remove it from this list and add it to the url list in
 // lighthouserc.json. The test fails as soon as a listed page exists, as a reminder.
-const NOT_BUILT_YET = new Set(["/features/", "/download/"]);
+const NOT_BUILT_YET = new Set(["/features/"]);
 
 // The only other site the pages may link to: the app's own GitHub repository.
 const APP_REPO = "https://github.com/andrius-burba-94/PoEssential";
+
+// The one email address the site shows (decision 43).
+const CONTACT = "mailto:contact@poessential.com";
 
 const FILES = ["PoEssential-Setup.exe", "PoEssential-x86_64.AppImage"];
 
@@ -26,6 +29,10 @@ for (const { name, path } of PAGES) {
     const origin = new URL(baseURL!).origin;
     for (const href of hrefs) {
       const url = new URL(href);
+      if (url.protocol === "mailto:") {
+        expect(href, "the only email link is the contact address").toBe(CONTACT);
+        continue;
+      }
       if (url.origin !== origin) {
         expect(href, `${href} leaves the site for somewhere other than the app's repository`).toMatch(
           new RegExp(`^${APP_REPO.replace(/[./]/g, "\\$&")}(/|$)`),

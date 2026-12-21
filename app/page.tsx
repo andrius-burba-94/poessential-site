@@ -64,7 +64,7 @@ export default function Home() {
             <br />
             One key press, one item copy; nothing reads the game&apos;s memory. Windows may warn
             about the unsigned installer:{" "}
-            <Link href="/download/" prefetch={false}>
+            <Link href="/download/#windows-warning" prefetch={false}>
               here&apos;s why
             </Link>
             .
