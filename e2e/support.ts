@@ -74,7 +74,7 @@ export async function settle(page: Page) {
     return animations.filter(isEndless).map((a) => {
       const target = (a.effect as KeyframeEffect | null)?.target;
       const name = (a as CSSAnimation).animationName ?? a.constructor.name;
-      return `${name} on <${target?.tagName.toLowerCase()} class="${target?.className}">`;
+      return `${name} on <${target?.tagName.toLowerCase()} class="${target?.getAttribute("class") ?? ""}">`;
     });
   });
   expect(endless, "endless animations (the design allows none)").toEqual([]);
