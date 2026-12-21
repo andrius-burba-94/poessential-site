@@ -11,7 +11,9 @@
     "build": "next build",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --test \"lib/**/*.test.ts\""
+    "test": "node --test \"lib/**/*.test.ts\"",
+    "serve": "node scripts/serve.mjs out 4173",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "next": "16.5.3",

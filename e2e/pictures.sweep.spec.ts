@@ -1,0 +1,55 @@
+// No panel is shown larger than its file: the browser's srcset choice has at least one file pixel
+// for every screen pixel. Chromium only.
+import { type Screen, expect, settle, sizeName, test } from "./support";
+
+const DESKTOPS: [number, number][] = [
+  [2000, 1170],
+  [1440, 900],
+  [1280, 600],
+  [1024, 600],
+  [960, 1040],
+  [800, 900],
+];
+const SCREENS: Screen[] = [
+  ...DESKTOPS.flatMap(([width, height]) =>
+    [1, 1.25, 1.5, 2].map((dpr) => ({ width, height, dpr })),
+  ),
+  { width: 3840, height: 2160, dpr: 1 },
+  { width: 2560, height: 1440, dpr: 1.5 },
+  { width: 390, height: 844, mobile: true, dpr: 3 },
+  { width: 360, height: 780, mobile: true, dpr: 2 },
+];
+
+for (const screen of SCREENS) {
+  test(`at ${sizeName(screen)} each panel's file is at least as sharp as the screen`, async ({
+    pageAt,
+  }) => {
+    const page = await pageAt(screen, { reducedMotion: "reduce" });
+    await page.goto("/");
+    await settle(page);
+    const panels = await page.evaluate(async () => {
+      const shown = [...document.querySelectorAll("figure img")].filter(
+        (img) => img.getClientRects().length > 0,
+      ) as HTMLImageElement[];
+      return Promise.all(
+        shown.map(async (img) => {
+          // naturalWidth of a srcset picture is scaled by the density the browser picked, so load
+          // the chosen file on its own to read its real pixel width.
+          const file = new Image();
+          file.src = img.currentSrc;
+          await file.decode();
+          return {
+            file: img.currentSrc.split("/").pop(),
+            fileWidth: file.naturalWidth,
+            needed: img.getBoundingClientRect().width * devicePixelRatio,
+          };
+        }),
+      );
+    });
+    expect(panels.length, "panels shown").toBeGreaterThan(0);
+    for (const panel of panels) {
+      expect(panel.fileWidth, `${panel.file} for ${panel.needed.toFixed(1)} screen pixels`)
+        .toBeGreaterThanOrEqual(panel.needed - 0.5); // half a pixel for rounding
+    }
+  });
+}
