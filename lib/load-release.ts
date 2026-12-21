@@ -3,10 +3,9 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseRelease, type Release } from "./release";
+import { parseRelease, type Release } from "./release.ts";
 
-export function loadRelease(): Release {
-  const file = join(process.cwd(), "data", "release.json");
+export function loadRelease(file = join(process.cwd(), "data", "release.json")): Release {
   let text: string;
   try {
     text = readFileSync(file, "utf8");
@@ -15,5 +14,11 @@ export function loadRelease(): Release {
       "data/release.json is missing; run the build through npm (npm run build or npm run dev), which fetches the release first.",
     );
   }
-  return parseRelease(JSON.parse(text));
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new Error("data/release.json is not valid JSON; run npm run build again to fetch the release afresh.");
+  }
+  return parseRelease(raw);
 }

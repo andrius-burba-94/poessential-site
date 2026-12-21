@@ -53,12 +53,16 @@ jobs:
       - name: Audit dependencies
         run: npm audit --audit-level=high
 
-      - name: Build
-        # The build reads the latest app release from the GitHub API; the workflow's own
-        # read-only token raises the rate limit. Given to this step only.
+      - name: Read the latest app release
+        # Reads and checks the latest app release from the GitHub API, failing closed. The
+        # workflow's own read-only token raises the rate limit; it is given to this step only.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run build
+        run: npm run release-data
+
+      - name: Build
+        # next build directly, so npm's prebuild does not fetch the release a second time.
+        run: npx --no -- next build
 
       - name: Keep the built site for the browser jobs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LATEST_RELEASE_API, fetchLatestRelease, updateReleaseData } from "./release-fetch.ts";
+import { LATEST_RELEASE_API, MAX_BYTES, fetchLatestRelease, updateReleaseData } from "./release-fetch.ts";
 import { parseRelease } from "./release.ts";
 
 function recordedText(name: string): string {
@@ -57,27 +57,50 @@ test("sends the token as a bearer token only when one is given", async () => {
   assert.equal(calls[1].headers.has("authorization"), false);
 });
 
-test("rate-limited: the recorded 403 with x-ratelimit-remaining 0 fails and says so", async () => {
+const LIMIT = "), so the latest PoEssential release could not be read. Try again ";
+
+test("rate-limited: the recorded 403 with x-ratelimit-remaining 0 fails, with and without a token", async () => {
   const recorded = JSON.parse(recordedText("rate-limited-403.json"));
   const { fn } = fakeFetch(
     () => new Response(recorded.body, { status: recorded.status, statusText: recorded.statusText, headers: recorded.headers }),
   );
   await assert.rejects(fetchLatestRelease({ fetch: fn }), {
-    message:
-      "GitHub's API rate limit is used up (HTTP 403, x-ratelimit-remaining 0), so the latest PoEssential " +
-      "release could not be read; it resets at 21:00:00 UTC, or set GITHUB_TOKEN.",
+    message: `GitHub's API rate limit is used up (HTTP 403${LIMIT}after 21:00 UTC; or set GITHUB_TOKEN.`,
+  });
+  await assert.rejects(fetchLatestRelease({ fetch: fn, token: "test-token-value" }), {
+    message: `GitHub's API rate limit is used up (HTTP 403${LIMIT}after 21:00 UTC (this is the token's own limit).`,
   });
 });
 
-test("rate-limited: 429, and 403 with retry-after (secondary limit), fail as rate limits", async () => {
+test("rate-limited: the retry time rounds up to the minute; 429 and secondary limits use retry-after", async () => {
+  const early = fakeFetch(
+    () => new Response("{}", { status: 403, headers: { "x-ratelimit-remaining": "0", "x-ratelimit-reset": "1797886801" } }),
+  );
+  await assert.rejects(fetchLatestRelease({ fetch: early.fn }), {
+    message: `GitHub's API rate limit is used up (HTTP 403${LIMIT}after 21:01 UTC; or set GITHUB_TOKEN.`,
+  });
   const tooMany = fakeFetch(() => new Response("{}", { status: 429, headers: { "retry-after": "60" } }));
   await assert.rejects(fetchLatestRelease({ fetch: tooMany.fn }), {
-    message:
-      "GitHub's API rate limit is used up (HTTP 429, x-ratelimit-remaining not sent), so the latest " +
-      "PoEssential release could not be read; GitHub asks to wait 60 seconds, or set GITHUB_TOKEN.",
+    message: `GitHub's API rate limit is used up (HTTP 429${LIMIT}in 60 seconds; or set GITHUB_TOKEN.`,
   });
-  const secondary = fakeFetch(() => new Response("{}", { status: 403, headers: { "retry-after": "30" } }));
-  await assert.rejects(fetchLatestRelease({ fetch: secondary.fn }), /rate limit is used up \(HTTP 403/);
+  const secondary = fakeFetch(
+    () => new Response("{}", { status: 403, headers: { "retry-after": "30", "x-ratelimit-reset": "1797886800" } }),
+  );
+  await assert.rejects(fetchLatestRelease({ fetch: secondary.fn, token: "t" }), {
+    message: `GitHub's API rate limit is used up (HTTP 403${LIMIT}in 30 seconds (this is the token's own limit).`,
+  });
+  const vague = fakeFetch(() => new Response("{}", { status: 429 }));
+  await assert.rejects(fetchLatestRelease({ fetch: vague.fn }), {
+    message: `GitHub's API rate limit is used up (HTTP 429${LIMIT}later; or set GITHUB_TOKEN.`,
+  });
+});
+
+test("404: the repository has no published full release", async () => {
+  const { fn } = fakeFetch(() => new Response('{"message":"Not Found"}', { status: 404, statusText: "Not Found" }));
+  await assert.rejects(fetchLatestRelease({ fetch: fn }), {
+    message:
+      "The PoEssential repository has no published full release (drafts and prereleases don't count), so there is nothing to show.",
+  });
 });
 
 test("other HTTP errors fail with the status", async () => {
@@ -87,9 +110,9 @@ test("other HTTP errors fail with the status", async () => {
   await assert.rejects(fetchLatestRelease({ fetch: forbidden.fn }), {
     message: "GitHub answered HTTP 403 Forbidden when asked for the latest PoEssential release.",
   });
-  const notFound = fakeFetch(() => new Response('{"message":"Not Found"}', { status: 404, statusText: "Not Found" }));
-  await assert.rejects(fetchLatestRelease({ fetch: notFound.fn }), {
-    message: "GitHub answered HTTP 404 Not Found when asked for the latest PoEssential release.",
+  const gone = fakeFetch(() => new Response("{}", { status: 410, statusText: "Gone" }));
+  await assert.rejects(fetchLatestRelease({ fetch: gone.fn }), {
+    message: "GitHub answered HTTP 410 Gone when asked for the latest PoEssential release.",
   });
   const serverError = fakeFetch(() => new Response("", { status: 502 }));
   await assert.rejects(fetchLatestRelease({ fetch: serverError.fn }), {
@@ -135,6 +158,32 @@ test("invalid JSON fails", async () => {
   }
 });
 
+test("oversized: an answer over 1 MB is refused, by its declared length or by counting", async () => {
+  const message = "GitHub's answer for the latest PoEssential release is larger than 1 MB, so it was refused.";
+  const declared = fakeFetch(
+    () => new Response("{}", { status: 200, headers: { "content-length": String(MAX_BYTES + 1) } }),
+  );
+  await assert.rejects(fetchLatestRelease({ fetch: declared.fn }), { message });
+
+  // No length declared: streamed in 64 KB pieces, refused once the count passes 1 MB.
+  let sent = 0;
+  const stream = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      sent += 65536;
+      controller.enqueue(new Uint8Array(65536).fill(32));
+    },
+  });
+  const counted = fakeFetch(() => new Response(stream, { status: 200 }));
+  await assert.rejects(fetchLatestRelease({ fetch: counted.fn }), { message });
+  assert.ok(sent < MAX_BYTES + 3 * 65536, `stopped reading after ${sent} bytes`);
+
+  // Exactly 1 MB of valid JSON is still read.
+  const big = JSON.stringify({ pad: "x".repeat(MAX_BYTES - 10) });
+  assert.equal(Buffer.byteLength(big), MAX_BYTES);
+  const atLimit = fakeFetch(() => new Response(big, { status: 200 }));
+  assert.deepEqual(Object.keys((await fetchLatestRelease({ fetch: atLimit.fn })) as object), ["pad"]);
+});
+
 test("updateReleaseData writes only the checked, trimmed release", async () => {
   using dir = scratch();
   const release = await updateReleaseData(dir.file, { fetch: ok().fn });
@@ -142,7 +191,6 @@ test("updateReleaseData writes only the checked, trimmed release", async () => {
   assert.deepEqual(written, release);
   assert.deepEqual(written.assets.map((a: { name: string }) => a.name), ["PoEssential-Setup.exe", "PoEssential-x86_64.AppImage"]);
   assert.equal(parseRelease(written).windows.sha256, "d1ed88ee3426aa64585350a714d92d2bb6e9fe26464955c75ec949869d9d12b4");
-  assert.equal(existsSync(`${dir.file}.partial`), false);
 });
 
 test("updateReleaseData removes old release data and writes nothing when the release is bad", async () => {
@@ -164,4 +212,19 @@ test("updateReleaseData removes old release data when GitHub cannot be reached",
   });
   await assert.rejects(updateReleaseData(dir.file, { fetch: fn }), /Could not reach GitHub/);
   assert.equal(existsSync(dir.file), false);
+});
+
+test("updateReleaseData removes an earlier built site before asking GitHub, even when the request fails", async () => {
+  using dir = scratch();
+  const site = join(dir.dir, "out");
+  mkdirSync(join(site, "download"), { recursive: true });
+  writeFileSync(join(site, "index.html"), "older site");
+  let siteGoneBeforeRequest = false;
+  const { fn } = fakeFetch(() => {
+    siteGoneBeforeRequest = !existsSync(site);
+    throw new TypeError("fetch failed");
+  });
+  await assert.rejects(updateReleaseData(dir.file, { fetch: fn, removeFirst: [site] }), /Could not reach GitHub/);
+  assert.equal(siteGoneBeforeRequest, true);
+  assert.equal(existsSync(site), false);
 });

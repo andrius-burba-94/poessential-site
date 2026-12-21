@@ -25,4 +25,3 @@ Thumbs.db
 
 # Release data fetched at build time (scripts/release-data.ts)
 data/release.json
-data/release.json.partial
