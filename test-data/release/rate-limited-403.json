@@ -1,0 +1,14 @@
+{
+  "status": 403,
+  "statusText": "rate limit exceeded",
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "x-github-media-type": "github.v3; format=json",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "0",
+    "x-ratelimit-reset": "1797886800",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "60"
+  },
+  "body": "{\"message\":\"API rate limit exceeded for 203.0.113.7. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)\",\"documentation_url\":\"https://docs.github.com/rest/overview/resources-in-the-rest-api#rate-limiting\"}"
+}

@@ -1,10 +1,10 @@
 import Link from "next/link";
-import fixture from "../data/release.fixture.json";
-import { parseRelease, shortSha } from "../lib/release";
+import { loadRelease } from "../lib/load-release";
+import { shortSha } from "../lib/release";
 import styles from "./page.module.css";
 
-// Placeholder release data until step 3 reads the live release at build time.
-const release = parseRelease(fixture);
+// The latest release, read from GitHub just before the build (scripts/release-data.ts).
+const release = loadRelease();
 
 // The panels are drawn at 1410 px wide (three times size). On a computer the Keep panel is
 // min(100vh - 296px, 800px, 67vw - 360px) tall, at least 300px, so its width is 0.6474 of that;

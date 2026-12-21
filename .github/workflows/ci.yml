@@ -54,6 +54,10 @@ jobs:
         run: npm audit --audit-level=high
 
       - name: Build
+        # The build reads the latest app release from the GitHub API; the workflow's own
+        # read-only token raises the rate limit. Given to this step only.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run build
 
       - name: Keep the built site for the browser jobs

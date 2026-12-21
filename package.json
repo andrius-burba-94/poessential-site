@@ -7,7 +7,10 @@
     "node": "26.x"
   },
   "scripts": {
+    "release-data": "node scripts/release-data.ts",
+    "predev": "npm run release-data",
     "dev": "next dev",
+    "prebuild": "npm run release-data",
     "build": "next build",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
