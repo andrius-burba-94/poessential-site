@@ -54,7 +54,9 @@ Stop and ask at each of these. One yes covers one thing.
   Screenshots of the app's own interface are fine, including the item pictures the app itself
   shows (open question 7 in the plan asks the owner to confirm this).
 - **Downloads** link to the versioned GitHub Release file that matches the version, date and
-  SHA-256 shown beside them. Never rehost binaries. Never type version data by hand.
+  SHA-256 the site shows. On the Download page the SHA-256 sits in the optional "Check the file"
+  fold-out, not beside the buttons (decision 41); the home page's fine print keeps its short form.
+  Never rehost binaries. Never type version data by hand.
 - **Privacy.** No cookies, no tracking script, no request from the pages to any other domain
   (self-host the font).
 - **Targets.** Lighthouse 95 or more in every category on the mobile test; WCAG AA; full keyboard
