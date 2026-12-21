@@ -3,6 +3,7 @@ import Link from "next/link";
 import { preload } from "react-dom";
 import "./globals.css";
 import styles from "./layout.module.css";
+import { NavLink } from "./nav-link";
 
 export const metadata: Metadata = {
   title: "PoEssential",
@@ -27,12 +28,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               PoEssential
             </Link>
             <nav aria-label="Main" className={styles.links}>
-              <Link href="/features/" prefetch={false}>
-                Features
-              </Link>
-              <Link href="/download/" prefetch={false}>
-                Download and safety
-              </Link>
+              <NavLink href="/features/">Features</NavLink>
+              <NavLink href="/download/">Download</NavLink>
               <a href="https://github.com/andrius-burba-94/PoEssential">GitHub</a>
             </nav>
           </header>

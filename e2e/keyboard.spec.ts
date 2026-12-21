@@ -1,86 +1,5 @@
-import type { Page } from "@playwright/test";
+import { OUTSIDE, expectGoldRing, focused, markStops } from "./focus";
 import { DESKTOP, PAGES, PHONE, expect, settle, sizeName, test } from "./support";
-
-const GOLD = "rgb(242, 196, 106)";
-const OUTSIDE = "(focus left the page)";
-
-/**
- * Marks every focusable element and returns their labels in document order and in visual order
- * (row by row from the top, left to right within a row), plus any positive tabindex.
- */
-function markStops() {
-  const stops = [
-    ...document.querySelectorAll<HTMLElement>(
-      "a[href], button, input, select, textarea, summary, [tabindex]",
-    ),
-  ].filter((el) => el.tabIndex >= 0 && el.getClientRects().length > 0);
-  const items = stops.map((el, i) => {
-    const label = (el.textContent || el.getAttribute("aria-label") || el.tagName).trim();
-    el.dataset.e2eStop = String(i);
-    el.dataset.e2eLabel = label;
-    const first = el.getClientRects()[0];
-    return { label, top: first.top + scrollY, bottom: first.bottom + scrollY, left: first.left };
-  });
-  const rows: { bottom: number; items: typeof items }[] = [];
-  for (const item of [...items].sort((a, b) => a.top - b.top || a.left - b.left)) {
-    const row = rows.at(-1);
-    if (row && item.top < row.bottom - 2) {
-      row.items.push(item);
-      row.bottom = Math.max(row.bottom, item.bottom);
-    } else {
-      rows.push({ bottom: item.bottom, items: [item] });
-    }
-  }
-  return {
-    documentOrder: items.map((item) => item.label),
-    visualOrder: rows.flatMap((row) => row.items.sort((a, b) => a.left - b.left)).map((i) => i.label),
-    positiveTabindex: stops.filter((el) => el.tabIndex > 0).map((el) => el.outerHTML.slice(0, 80)),
-  };
-}
-
-/** What has focus now, and how its focus ring looks, once any scroll to it has finished. */
-async function focused(page: Page) {
-  return page.evaluate(async (outside) => {
-    // WebKit scrolls a newly focused element into view a moment after focus moves, not at once
-    // as Chromium does, so measuring straight away reads the old scroll position. Wait for the
-    // scroll position to hold still for two frames (at most about a second).
-    const frame = () => new Promise((done) => requestAnimationFrame(done));
-    let last = "";
-    for (let i = 0, still = 0; i < 60 && still < 2; i++) {
-      await frame();
-      const now = `${scrollX},${scrollY}`;
-      still = now === last ? still + 1 : 0;
-      last = now;
-    }
-    const el = document.activeElement as HTMLElement | null;
-    if (!el || el === document.body || el === document.documentElement) return { label: outside };
-    const style = getComputedStyle(el);
-    const box = el.getBoundingClientRect();
-    return {
-      label: el.dataset.e2eLabel ?? `unlisted <${el.tagName.toLowerCase()}>`,
-      ring: {
-        focusVisible: el.matches(":focus-visible"),
-        style: style.outlineStyle,
-        width: parseFloat(style.outlineWidth),
-        color: style.outlineColor,
-        // At least partly in the window (WCAG 2.4.11). Firefox leaves a partly visible link where
-        // it is rather than scrolling it fully into view.
-        inView: box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth,
-      },
-    };
-  }, OUTSIDE);
-}
-
-function expectGoldRing(stop: Awaited<ReturnType<typeof focused>>, { scrolled = true } = {}) {
-  const ring = stop.ring;
-  expect.soft(ring?.focusVisible, `"${stop.label}" matches :focus-visible`).toBe(true);
-  expect.soft(ring?.style, `"${stop.label}" has a solid ring`).toBe("solid");
-  expect.soft(ring?.width, `"${stop.label}" ring is at least 3px`).toBeGreaterThanOrEqual(3);
-  expect.soft(ring?.color, `"${stop.label}" ring is gold`).toBe(GOLD);
-  if (scrolled) {
-    expect.soft(ring?.inView, `"${stop.label}" is in the window when focused`).toBe(true);
-  }
-}
 
 for (const { name, path } of PAGES) {
   for (const screen of [DESKTOP, PHONE]) {
@@ -98,7 +17,9 @@ for (const { name, path } of PAGES) {
       await page.keyboard.press("Tab");
       const first = await focused(page);
 
-      if (browserName === "webkit" && first.label === OUTSIDE && !process.env.CI) {
+      // Locally WebKit's first Tab skips the links: it lands outside the page, or on the first
+      // button or fold-out.
+      if (browserName === "webkit" && first.label !== visualOrder[0] && !process.env.CI) {
         // Playwright's WebKit on Windows skips links on Tab, as Safari on macOS does unless
         // "Press Tab to highlight each item" is on. On CI (Linux) the real Tab check runs.
         // Locally, Tab order without positive tabindex is document order, so check that instead,
@@ -140,3 +61,71 @@ for (const { name, path } of PAGES) {
     });
   }
 }
+
+test('on the Download page the fold-out opens with Enter, Tab then follows the visual order through both Copy buttons, and Copy says "copied" politely', async ({
+  pageAt,
+  browserName,
+}) => {
+  const page = await pageAt(DESKTOP);
+  // Chromium needs leave to write to the clipboard; Firefox and WebKit allow it on a key press.
+  if (browserName === "chromium") {
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  }
+  await page.goto("/download/");
+  await settle(page);
+
+  // Tab to the fold-out's summary and open it with Enter.
+  let label = "";
+  for (let i = 0; i < 40 && !label.startsWith("Check the file"); i++) {
+    await page.keyboard.press("Tab");
+    label = await page.evaluate(() => document.activeElement?.textContent?.trim() ?? "");
+  }
+  expect(label, "Tab reaches the fold-out").toMatch(/^Check the file/);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("details"), "Enter opens the fold-out").toHaveAttribute("open");
+
+  // With it open, Tab goes on through the stops that follow it on screen.
+  const { visualOrder } = await page.evaluate(markStops);
+  let expected = visualOrder.slice(visualOrder.findIndex((l) => l.startsWith("Check the file")) + 1);
+  if (browserName === "webkit" && !process.env.CI) {
+    // Playwright's WebKit on Windows skips links on Tab (see the test above); buttons still count.
+    test.info().annotations.push({ type: "webkit-tab", description: "Links left out of the order." });
+    const links = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("a[href]")].map((a) => a.dataset.e2eLabel),
+    );
+    expected = expected.filter((l) => !links.includes(l));
+  }
+  expect(expected.slice(0, 2)).toEqual(["Copy Windows checksum", "Copy Linux checksum"]);
+  const after = [];
+  for (let i = 0; i < expected.length; i++) {
+    await page.keyboard.press("Tab");
+    const stop = await focused(page);
+    if (stop.label.startsWith("Copy")) expectGoldRing(stop);
+    after.push(stop.label);
+  }
+  expect(after, "Tab after the fold-out follows the visual order").toEqual(expected);
+
+  // Back to the first Copy button; Enter copies and a polite status says so.
+  for (let i = 0; i < expected.length - 1; i++) await page.keyboard.press("Shift+Tab");
+  expect((await focused(page)).label).toBe("Copy Windows checksum");
+  await page.keyboard.press("Enter");
+  const status = page.locator("details [role='status']").first();
+  await expect(status).toHaveText("Windows checksum copied");
+  // role=status is polite unless aria-live says otherwise.
+  expect(await status.getAttribute("aria-live"), "no aria-live overriding polite").toBeNull();
+  // The checksums as shown: Windows first, then Linux (download.spec.ts ties them to the release).
+  const [windowsHash, linuxHash] = await page
+    .locator("details code")
+    .evaluateAll((codes) =>
+      codes.map((c) => c.textContent ?? "").filter((t) => /^[0-9a-f]{64}$/i.test(t)),
+    );
+  // Only Chromium lets a test read the clipboard back.
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  if (browserName === "chromium") expect(await clipboard(), "Windows Copy").toBe(windowsHash);
+
+  await page.keyboard.press("Tab");
+  expect((await focused(page)).label).toBe("Copy Linux checksum");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("details [role='status']").nth(1)).toHaveText("Linux checksum copied");
+  if (browserName === "chromium") expect(await clipboard(), "Linux Copy").toBe(linuxHash);
+});

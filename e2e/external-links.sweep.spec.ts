@@ -19,6 +19,7 @@ test("every link to another site answers a HEAD request", async ({
       .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
     for (const href of hrefs) {
       if (new URL(href).origin === new URL(baseURL!).origin) continue;
+      if (href.startsWith("mailto:")) continue; // an address, not a page; links.spec.ts checks it
       // The installer links are left out so test runs never touch the release files (and their
       // download counts). links.spec.ts checks their address; the release data step checks the
       // files exist through the GitHub API at every build.

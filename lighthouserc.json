@@ -2,13 +2,13 @@
   "ci": {
     "collect": {
       "staticDistDir": "./out",
-      "url": ["http://localhost/", "http://localhost/404.html"],
+      "url": ["http://localhost/", "http://localhost/download/", "http://localhost/404.html"],
       "numberOfRuns": 5
     },
     "assert": {
       "assertMatrix": [
         {
-          "matchingUrlPattern": "^http://localhost(:\\d+)?/$",
+          "matchingUrlPattern": "^http://localhost(:\\d+)?/(download/)?$",
           "aggregationMethod": "median",
           "assertions": {
             "categories:performance": ["error", { "minScore": 0.95 }],
