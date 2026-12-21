@@ -16,7 +16,15 @@ npm run dev     # start a local development server
 npm run build   # export the site as static files into out/
 ```
 
-Checks: `npm run lint` and `npm run typecheck`.
+Checks, as they run on every pull request:
+
+```sh
+npm run lint && npm run typecheck && npm test
+npm run build                # the browser tests and Lighthouse use the built out/ folder
+npx playwright install       # once, to download the test browsers
+npm run test:e2e             # browser tests in Chromium, Firefox and WebKit
+npx lhci autorun             # Lighthouse, median of 5 mobile runs, with the weight budgets
+```
 
 ## Licence
 
