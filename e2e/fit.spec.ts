@@ -71,3 +71,15 @@ for (const screen of [
     expect(layout.textOutside, "text past the window's edges").toEqual([]);
   });
 }
+
+// The Skip panel is hidden on a phone, so its file must not be downloaded there.
+test("on a 390x844 (phone) no Skip panel file is requested", async ({ pageAt }) => {
+  const page = await pageAt({ width: 390, height: 844, mobile: true });
+  const skips: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("panel-skip")) skips.push(request.url());
+  });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await settle(page);
+  expect(skips).toEqual([]);
+});

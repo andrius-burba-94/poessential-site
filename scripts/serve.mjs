@@ -6,7 +6,7 @@
 // path that would leave the folder. No dependencies.
 import { createServer } from "node:http";
 import { readFileSync, statSync } from "node:fs";
-import { extname, join, relative, resolve, isAbsolute } from "node:path";
+import { extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { gzipSync } from "node:zlib";
 
 const [folder = "out", portArg = "4173"] = process.argv.slice(2);
@@ -49,7 +49,9 @@ if (!isFile(join(root, "index.html"))) {
 function locate(pathname) {
   const target = resolve(root, "." + pathname);
   const rel = relative(root, target);
-  if (rel.startsWith("..") || isAbsolute(rel)) return null;
+  // Outside the folder: the parent itself, anything under it, or another drive. A name that only
+  // starts with two dots, such as "..notes", stays allowed.
+  if (rel === ".." || rel.startsWith(".." + sep) || isAbsolute(rel)) return null;
   if (isFile(target)) return { file: target, status: 200 };
   if (isFile(join(target, "index.html"))) return { file: join(target, "index.html"), status: 200 };
   return { file: join(root, "404.html"), status: 404 };

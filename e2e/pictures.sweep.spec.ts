@@ -53,3 +53,25 @@ for (const screen of SCREENS) {
     }
   });
 }
+
+// docs/PLAN.md section 2: pictures may weigh at most 170 KB on a computer.
+const PICTURE_BUDGET = 170 * 1024;
+
+test("at 2000x1170 the pictures weigh no more than the 170 KB computer budget", async ({
+  pageAt,
+}) => {
+  const page = await pageAt({ width: 2000, height: 1170 }, { reducedMotion: "reduce" });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await settle(page);
+  const pictures = await page.evaluate(() =>
+    (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
+      .filter(
+        (e) =>
+          e.initiatorType === "img" || /\.(webp|avif|png|jpe?g|gif|svg)$/.test(new URL(e.name).pathname),
+      )
+      .map((e) => ({ file: new URL(e.name).pathname, bytes: e.transferSize })),
+  );
+  const total = pictures.reduce((sum, p) => sum + p.bytes, 0);
+  expect(pictures.length, "pictures loaded").toBeGreaterThan(0);
+  expect(total, `picture bytes: ${JSON.stringify(pictures)}`).toBeLessThanOrEqual(PICTURE_BUDGET);
+});

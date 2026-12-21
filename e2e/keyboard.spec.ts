@@ -87,11 +87,12 @@ for (const { name, path } of PAGES) {
       await page.keyboard.press("Tab");
       const first = await focused(page);
 
-      if (browserName === "webkit" && first.label === OUTSIDE) {
-        // This WebKit build skips links on Tab, as Safari does by default (Windows, and macOS
-        // without "Press Tab to highlight each item"). Tab order without positive tabindex is
-        // document order, so check that instead, and check each ring after a real key press.
-        // Focus from script does not scroll the way Tab does, so position is not checked here.
+      if (browserName === "webkit" && first.label === OUTSIDE && !process.env.CI) {
+        // Playwright's WebKit on Windows skips links on Tab, as Safari on macOS does unless
+        // "Press Tab to highlight each item" is on. On CI (Linux) the real Tab check runs.
+        // Locally, Tab order without positive tabindex is document order, so check that instead,
+        // and check each ring after a real key press. Focus from script does not scroll the way
+        // Tab does, so position is not checked here.
         test.info().annotations.push({
           type: "webkit-tab",
           description:

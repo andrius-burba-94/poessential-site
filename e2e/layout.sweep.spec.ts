@@ -12,6 +12,7 @@ const SIZES: Screen[] = [
   ),
   // Netbooks, laptops and desktops.
   { width: 1024, height: 600 },
+  { width: 1024, height: 650 },
   { width: 1024, height: 768 },
   { width: 1100, height: 620 },
   { width: 1280, height: 720 },
@@ -56,11 +57,15 @@ const SIZES: Screen[] = [
 for (const screen of SIZES) {
   const { width, height } = screen;
   const oneWindow = width > height && width >= 901 && height >= 600;
+  // Decisions 32 and 35: from 701 to 900 wide, and up to 1000 wide on windows at least as tall as
+  // wide (a half-screen window), the panel goes under the text; wider, it sits beside it.
+  const stacked = width > 700 && (width <= 900 || (width <= 1000 && height >= width));
   const rules = [
     oneWindow ? "fits one window" : null,
     "does not scroll sideways",
     "keeps the headline off the panel",
     width > 700 ? "keeps the buttons on one row" : "keeps each button on one line",
+    width > 700 ? (stacked ? "puts the panel under the text" : "puts the panel beside the text") : null,
   ].filter(Boolean);
 
   test(`at ${sizeName(screen)} the home page ${rules.join(", ")}`, async ({ pageAt }) => {
@@ -81,6 +86,11 @@ for (const screen of SIZES) {
       expect
         .soft(Math.abs(layout.windowsButton.top - layout.linuxButton.top), "buttons on one row")
         .toBeLessThanOrEqual(1);
+      if (stacked) {
+        expect.soft(layout.panelTop, "panel top, under the text").toBeGreaterThanOrEqual(layout.textBottom);
+      } else {
+        expect.soft(layout.panelTop, "panel top, beside the text").toBeLessThan(layout.textBottom);
+      }
     }
   });
 }
