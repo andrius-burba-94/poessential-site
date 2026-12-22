@@ -20,6 +20,8 @@ export default defineConfig({
   reporter: [
     [CI ? "github" : "list"],
     ["html", { outputFolder: "playwright-report", open: "never" }],
+    // On CI, outside links GitHub would not let the tests check become warnings in the run's log.
+    ...(CI ? [["./e2e/warnings-reporter.ts"] as [string]] : []),
   ],
   use: {
     baseURL: "http://127.0.0.1:4173",

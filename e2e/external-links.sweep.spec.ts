@@ -31,8 +31,10 @@ test("every link to another site answers a HEAD request", async ({
 
   // One repeat per address absorbs a dropped connection; it is not a retry of the test. When
   // GitHub says "too many requests" (429, common on shared CI addresses), wait as it asks (at most
-  // 10 seconds) and ask again. A 429 says nothing about the link, so one that persists is noted in
-  // the report rather than failed; every other answer must be 2xx.
+  // 10 seconds) and ask again. A 429 says nothing about the link, so one that persists is a warning
+  // (in the report, and on CI a warning line in the log) rather than a failure; every
+  // other answer must be 2xx. If no link could be checked at all, the test fails.
+  let checked = 0;
   for (const url of external) {
     let answer = "no answer";
     for (let attempt = 1; attempt <= 3; attempt++) {
@@ -52,9 +54,13 @@ test("every link to another site answers a HEAD request", async ({
       }
     }
     if (answer === "429") {
-      test.info().annotations.push({ type: "rate-limited", description: `GitHub answered 429 for ${url}; not checked.` });
+      const note = `GitHub answered 429 (too many requests) for ${url}; this link was not checked.`;
+      // e2e/warnings-reporter.ts turns this note into a warning line in the CI log.
+      test.info().annotations.push({ type: "rate-limited", description: note });
       continue;
     }
+    checked++;
     expect.soft(answer, `HEAD ${url}`).toMatch(/^2\d\d$/);
   }
+  expect(checked, `outside links actually checked (of ${external.size}; the rest were rate-limited)`).toBeGreaterThan(0);
 });
