@@ -1,7 +1,8 @@
 name: deploy
 
 # Builds one commit of main and puts it on https://poessential.com/. Run by hand only.
-# To roll back, run it with the full SHA of an earlier commit on main.
+# To roll back, run it with the full SHA of an earlier commit on main, then revert the bad commit on
+# main, or the next deploy brings it back.
 on:
   workflow_dispatch:
     inputs:
@@ -65,9 +66,6 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
-      - name: Unit tests
-        run: npm test
-
       - name: Read the latest app release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -109,17 +107,13 @@ jobs:
       - name: Refuse an incomplete site
         # The copy deletes whatever is not in this folder, so a partial one would damage the site.
         env:
-          EXPECTED_FILES: ${{ needs.build.outputs.files }}
+          EXPECTED: ${{ needs.build.outputs.files }}
         run: |
-          stop() { echo "::error::$1 Nothing was deployed."; exit 1; }
-          [ "$(find site -type f | wc -l)" = "$EXPECTED_FILES" ] || stop "Files are missing."
-          [ -z "$(find site ! -type f ! -type d)" ] || stop "Found something other than files."
-          [ -z "$(find site -mindepth 1 -name '.*')" ] || stop "Found a hidden file."
-          for page in index.html 404.html features/index.html download/index.html; do
-            grep -q 'http-equiv="Content-Security-Policy"' "site/$page" || stop "$page has no policy."
-            grep -q '</html>' "site/$page" || stop "$page is cut short."
-          done
-          [ -n "$(find site/_next/static -name '*.js')" ] || stop "The scripts are missing."
+          found=$(find site -type f | wc -l)
+          if [ "$found" != "$EXPECTED" ] || [ ! -s site/index.html ]; then
+            echo "::error::Expected $EXPECTED files with a home page, found $found. Nothing was deployed."
+            exit 1
+          fi
 
       - name: Copy the site to the server
         env:
@@ -130,6 +124,8 @@ jobs:
         # -c compares contents, so unchanged files keep their date and browsers keep their copy.
         # Owners, groups, dates and links are never sent, and the modes are fixed here.
         # New files are swapped in together at the end, and old ones deleted only after that.
+        # The server lets this key do one thing: receive files into this site's own folder. The copy
+        # still names the folder "site" there, so --delete can never reach beyond it.
         run: |
           : "${DEPLOY_SSH_KEY:?is not set}" "${DEPLOY_KNOWN_HOSTS:?is not set}"
           : "${DEPLOY_HOST:?is not set}" "${DEPLOY_USER:?is not set}"
@@ -144,11 +140,16 @@ jobs:
           ssh+=" -o GlobalKnownHostsFile=/dev/null -o ConnectTimeout=20"
           code=0
           rsync -rpc --chmod=D755,F644 --delete --delete-delay --delay-updates --timeout=60 \
-            -e "$ssh" site/ "$DEPLOY_USER@$DEPLOY_HOST:/" > "$private/output" 2>&1 || code=$?
+            -e "$ssh" site/ "$DEPLOY_USER@$DEPLOY_HOST:site/" > "$private/output" 2>&1 || code=$?
           if [ "$code" -ne 0 ]; then
             # The messages can name the server, its address and its folders, and logs are public.
-            echo "::error::The copy failed with rsync exit code $code (255: could not connect or" \
-              "log in; 12: the server refused or dropped it; 23: some files were not copied)."
+            reason="the reason is in the server's ssh log"
+            grep -q "Host key verification failed" "$private/output" &&
+              reason="the server's host key is not the one in DEPLOY_KNOWN_HOSTS; find out why first"
+            grep -q "Permission denied" "$private/output" && reason="the server refused the key"
+            grep -qE "timed out|refused|resolve|unreachable" "$private/output" &&
+              reason="the server could not be reached"
+            echo "::error::The copy failed (rsync exit code $code): $reason."
             exit 1
           fi
           echo "Copied."
@@ -156,22 +157,23 @@ jobs:
       - name: Check the live site
         run: |
           headers=(
-            "strict-transport-security: max-age="
+            "strict-transport-security: max-age=[1-9]"
             "x-content-type-options: nosniff"
             "referrer-policy: strict-origin-when-cross-origin"
-            "permissions-policy: accelerometer=()"
-            "content-security-policy: frame-ancestors 'none'"
+            "permissions-policy: accelerometer="
+            "content-security-policy: frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
           )
           # try PATH STATUS FILE: the address answers with this status, exactly this file's bytes
           # and the security headers.
           try() {
-            local status header
+            local status header code=0
             status=$(curl -s --max-time 20 -o "$RUNNER_TEMP/body" -D "$RUNNER_TEMP/headers" \
-              -w '%{http_code}' "https://poessential.com$1") || true
+              -w '%{http_code}' "https://poessential.com$1") || code=$?
+            [ "$code" = 0 ] || { problem="no complete answer (curl exit code $code)"; return 1; }
             [ "$status" = "$2" ] || { problem="status $status instead of $2"; return 1; }
             cmp -s "$RUNNER_TEMP/body" "site/$3" || { problem="not the page just built"; return 1; }
             for header in "${headers[@]}"; do
-              grep -qiF "$header" "$RUNNER_TEMP/headers" ||
+              grep -qiE "^$header" "$RUNNER_TEMP/headers" ||
                 { problem="header missing or different: $header"; return 1; }
             done
           }

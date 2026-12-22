@@ -234,23 +234,22 @@ Done in step 6:
 - **Owner gate for every server command, for DNS, and for the launch.** The full runbook is
   `../private/deploy-runbook.md`; it is private because it describes the server. Nothing from it
   goes into this repository.
-- In the repository: the deploy workflow, `.github/workflows/deploy.yml`. One job builds, without
-  any deploy secret. A second job installs nothing, takes the built files, refuses an incomplete
-  set, connects with a host key pinned in a secret (never fetched at deploy time) and copies them
-  with `rsync --delete-delay --delay-updates`. It then fails unless the live home page is byte for
-  byte the one just built (which includes the version), the not-found page answers 404, and the
-  security headers are there. The deploy secrets belong to the GitHub environment `production`,
-  limited to `main`, not to the repository as a whole.
-- Rollback is running the same workflow by hand with an earlier commit of `main`. The oldest that
-  can be deployed is step 7's, the first with `build:site`. Until the owner gives a standing yes,
-  the workflow runs only by hand.
+- In the repository: the deploy workflow, `.github/workflows/deploy.yml`. One job builds the commit
+  being deployed, with `npm run build:site` and without any deploy secret; it never takes files from
+  a pull request's run (security review of step 2). A second job installs nothing, takes the built
+  files, refuses an incomplete set, connects with a host key pinned in a secret (never fetched at
+  deploy time) and copies them with `rsync --delete-delay --delay-updates`. It then fails unless the
+  live home page is byte for byte the one just built (which includes the version), the not-found
+  page answers 404, and the security headers are there. The deploy secrets belong to the GitHub
+  environment `production`, limited to `main`, not to the repository as a whole. That environment
+  must be created before the first run: GitHub would make a missing one without the limit.
+- Rollback is running the same workflow by hand with an earlier commit of `main`, then reverting the
+  bad commit there. The oldest that can be deployed is step 7's, the first with `build:site`. Until
+  the owner gives a standing yes, the workflow runs only by hand.
 - Visit logs as the Download page promises (decision 44): nginx writes each visit twice, in full and
   with the address shortened (the last part of an IPv4 address zeroed, an IPv6 address cut to its
   first two groups). Full logs are deleted at just under 30 days, shortened ones within a year.
   Error logs hold addresses too; they are deleted with the full logs.
-- The deploy workflow builds the site itself from the commit it deploys, with `npm run release-data`
-  and `npm run build:site` as CI does (step 7). It never takes files from a pull request's run
-  (security review of step 2).
 - Compression must match what Lighthouse CI measured: nginx's default `gzip_comp_level 1` makes the
   scripts about 155 KB, over the 150 KB budget. Set `gzip_comp_level 6` with `gzip_types` for this
   site only, with no pre-compressed files, then check the script size on the live site (performance
@@ -270,6 +269,8 @@ Done in step 6:
   activity. The maintainer checks this monthly; a manual trigger is always there.
 - Release-triggered rebuilds run only the build, the release-data checks and the deploy, so a flaky
   browser test cannot hold back a new download.
+- Only one deploy can wait behind a running one, so a scheduled run must not start a deploy unless the
+  tag changed, or it could push out one started by hand.
 - **Owner gate:** this is an automatic deploy, so it needs the standing yes from `CLAUDE.md`.
 - **Done when:** publishing an app release updates the site within about an hour without anyone
   touching it.
