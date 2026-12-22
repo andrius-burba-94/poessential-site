@@ -35,6 +35,13 @@ npm run test:e2e             # browser tests in Chromium, Firefox and WebKit
 npx lhci autorun             # Lighthouse, median of 5 mobile runs, with the weight budgets
 ```
 
+## Deploy
+
+The `deploy` workflow (`.github/workflows/deploy.yml`) builds a commit of `main`, copies the files
+to the web server and checks the live site. It is started by hand from the Actions tab. To roll
+back, start it with the full SHA of an earlier commit on `main`, then revert the bad commit, or the
+next deploy brings it back. A rollback builds the site again, with the app release of that day.
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
