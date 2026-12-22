@@ -143,10 +143,10 @@ jobs:
             -e "$ssh" site/ "$DEPLOY_USER@$DEPLOY_HOST:site/" > "$private/output" 2>&1 || code=$?
           if [ "$code" -ne 0 ]; then
             # The messages can name the server, its address and its folders, and logs are public.
-            reason="the reason is in the server's ssh log"
+            reason="the server refused or stopped the copy"
             grep -q "Host key verification failed" "$private/output" &&
               reason="the server's host key is not the one in DEPLOY_KNOWN_HOSTS; find out why first"
-            grep -q "Permission denied" "$private/output" && reason="the server refused the key"
+            grep -q "Permission denied (publickey" "$private/output" && reason="the server refused the key"
             grep -qE "timed out|refused|resolve|unreachable" "$private/output" &&
               reason="the server could not be reached"
             echo "::error::The copy failed (rsync exit code $code): $reason."
