@@ -25,6 +25,9 @@
 }
 
 .lead {
+  /* Above the panels, whose wide shadow would otherwise dim the end of the headline. */
+  position: relative;
+  z-index: 3;
   flex: 1 1 400px;
   max-width: 760px;
   /* Never narrower than the button row (which does not wrap): if text renders wider, as it does
@@ -164,6 +167,9 @@
 }
 
 .caption {
+  /* Above the panels' shadow, or it is too faint to read. */
+  position: relative;
+  z-index: 3;
   font-size: 13px;
   color: var(--text-muted);
 }

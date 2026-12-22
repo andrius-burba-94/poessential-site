@@ -54,6 +54,7 @@ Short record of what was decided, by whom, and why. Newest at the bottom.
 | 48 | 2026-12-22 | The site's brand mark is the app's own logo, the four-link checkmark, drawn as a vector from the app's exact geometry (overlay/scripts/brand-mark.mjs) beside the site's Archivo wordmark, in the top bar and the link-preview picture. It replaces the gold diamond carried over from the mockup; diamonds used as bullet points stay. | Owner: "Are you really using the correct icon? The dot/star is not the application's icon - this 4-linked checkmark is." | Owner |
 | 49 | 2026-12-22 | Every page carries its own Content-Security-Policy in a meta tag, with the SHA-256 of that page's inline scripts, written after each build; the build stops if a page has inline styles, inline event handlers, `javascript:` links or frames, which the policy blocks. No `'unsafe-inline'`, for scripts or styles. `base-uri` and `form-action` sit in the page as well as in the server's header, because they do work from a meta tag; only `frame-ancestors` needs the server. The local test server sends the planned fixed headers, so they are tested before launch. | The scripts carry release data, so their hashes change with every build. Rebuilds after an app release run without the browser tests (step 9), so the build has to check itself. | Coordinator |
 | 50 | 2026-12-22 | Deploys build and copy in two separate jobs: the one that runs npm packages never sees the deploy key, and the one with the key installs nothing. The deploy secrets sit in a GitHub environment limited to `main`. A deploy counts as done only when the live home page is byte for byte the one just built. nginx compresses on the fly at level 6 instead of serving pre-compressed files. | A compromised package must not be able to read the key; matching the whole page also proves the version; one fewer build step that could publish pages without their policy. | Coordinator |
+| 51 | 2026-12-22 | The site is launched: https://poessential.com is live with app version 0.9.26. Later deploys are still started by hand, each after the owner's yes. The deploy tries the copy up to three times when the connection times out, and repeats no other failure. | Owner: "Launch". The connection of the first attempt timed out and the same step worked when repeated; a refused key or a wrong host key must still stop at once. | Owner (launch), Coordinator (retry) |
 
 Consequences of decision 12 that the build must handle:
 
@@ -65,7 +66,7 @@ Consequences of decision 12 that the build must handle:
 ## Server
 
 What was found on the VPS on 21 December 2026 is in `../private/server-notes.md`, beside the
-repository folder and never part of it. Nothing on the server has been changed.
+repository folder and never part of it.
 
 ## Proposed, waiting for the owner
 
