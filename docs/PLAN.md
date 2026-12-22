@@ -225,7 +225,8 @@ Done in step 6:
   `scripts/serve.mjs` sends the same headers for the browser tests, apart from
   `Strict-Transport-Security`, which browsers ignore over plain HTTP; copy the values from there.
 - Confirmed by `security-engineer` on 22 December 2026: no violations on any page in Chromium,
-  Firefox and WebKit, on a computer and a phone size. `e2e/policy.spec.ts` keeps checking it.
+  Firefox and WebKit, on a computer and a phone size. `e2e/policy.spec.ts` keeps checking it at a
+  computer size.
 - **Done when:** no `'unsafe-inline'` for scripts, no violations on any page, and an automated
   test fails if an exported page has an inline script whose hash is not in its policy.
 
