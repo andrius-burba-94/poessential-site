@@ -9,6 +9,7 @@ export const GGG_SENTENCE =
 export const PAGES = [
   { name: "the home page", path: "/", status: 200 },
   { name: "the not-found page", path: "/no-such-page/", status: 404 },
+  { name: "the Features page", path: "/features/", status: 200 },
   { name: "the Download page", path: "/download/", status: 200 },
 ] as const;
 
@@ -121,7 +122,15 @@ export async function settle(page: Page) {
   await page.waitForLoadState("load");
   const endless = await page.evaluate(async () => {
     await document.fonts.ready;
-    const shown = [...document.images].filter((img) => img.getClientRects().length > 0);
+    // Lazy pictures below the window load only when scrolled to (loadPictures does that), so
+    // wait only for eager pictures and lazy ones already in the window.
+    const inWindow = (img: HTMLImageElement) => {
+      const r = img.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight;
+    };
+    const shown = [...document.images].filter(
+      (img) => img.getClientRects().length > 0 && (img.loading !== "lazy" || inWindow(img)),
+    );
     await Promise.all(
       shown.map((img) => (img.complete ? null : img.decode().catch(() => null))),
     );
@@ -352,4 +361,41 @@ export function measureSideways() {
     }
   }
   return { docWidth: doc.scrollWidth, winWidth: width, outside };
+}
+
+export interface LoadedPicture {
+  src: string;
+  /** The chosen file's own pixel width (naturalWidth of a srcset picture is density-scaled). */
+  fileWidth: number;
+  renderedWidth: number;
+  dpr: number;
+  loading: string | null;
+}
+
+/**
+ * Scrolls each shown picture into view so lazy ones load, waits for it, and reports which file
+ * the browser chose and how wide it is drawn. Runs inside the page, so it must stand alone.
+ */
+export async function loadPictures(): Promise<LoadedPicture[]> {
+  const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  const shown = [...document.images].filter((img) => img.getClientRects().length > 0);
+  const result: LoadedPicture[] = [];
+  for (const img of shown) {
+    img.scrollIntoView({ block: "center" });
+    for (let waited = 0; !(img.complete && img.naturalWidth > 0) && waited < 10_000; waited += 50) {
+      await sleep(50);
+    }
+    const file = new Image();
+    file.src = img.currentSrc;
+    await file.decode().catch(() => null);
+    result.push({
+      src: new URL(img.currentSrc, location.href).pathname,
+      fileWidth: file.naturalWidth,
+      renderedWidth: img.getBoundingClientRect().width,
+      dpr: devicePixelRatio,
+      loading: img.getAttribute("loading"),
+    });
+  }
+  scrollTo(0, 0);
+  return result;
 }

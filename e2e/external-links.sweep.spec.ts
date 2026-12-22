@@ -9,7 +9,7 @@ test("every link to another site answers a HEAD request", async ({
   request,
   baseURL,
 }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   const page = await pageAt(DESKTOP);
   const external = new Set<string>();
   for (const { path } of PAGES) {
@@ -29,17 +29,31 @@ test("every link to another site answers a HEAD request", async ({
   }
   expect(external.size).toBeGreaterThan(0);
 
-  // One repeat per address absorbs a dropped connection; it is not a retry of the test.
+  // One repeat per address absorbs a dropped connection; it is not a retry of the test. When
+  // GitHub says "too many requests" (429, common on shared CI addresses), wait as it asks (at most
+  // 10 seconds) and ask again. A 429 says nothing about the link, so one that persists is noted in
+  // the report rather than failed; every other answer must be 2xx.
   for (const url of external) {
     let answer = "no answer";
-    for (let attempt = 1; attempt <= 2; attempt++) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
       try {
         const response = await request.head(url, { maxRedirects: 10, timeout: 15_000 });
         answer = String(response.status());
         if (response.ok()) break;
+        if (response.status() === 429) {
+          const wait = Number(response.headers()["retry-after"]) || 5;
+          await new Promise((done) => setTimeout(done, Math.min(wait, 10) * 1000));
+        } else if (attempt === 2) {
+          break;
+        }
       } catch (error) {
         answer = String(error).split("\n")[0];
+        if (attempt === 2) break;
       }
+    }
+    if (answer === "429") {
+      test.info().annotations.push({ type: "rate-limited", description: `GitHub answered 429 for ${url}; not checked.` });
+      continue;
     }
     expect.soft(answer, `HEAD ${url}`).toMatch(/^2\d\d$/);
   }
