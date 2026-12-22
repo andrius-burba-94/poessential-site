@@ -6,7 +6,8 @@ extend it; they do not introduce a second look.
 
 - Reference build: [`design/home-approved.html`](../design/home-approved.html). Open it in a
   browser. It is plain HTML with inline styles because of the tool it was drawn in; copy its
-  values, not its markup style.
+  values, not its markup style. It and the screenshots still show a gold diamond beside the name;
+  the site uses the app's four-link logo instead (decision 48).
 - Screenshots: [2000x1170](../design/screenshots/home-2000x1170.png),
   [1440x900](../design/screenshots/home-1440x900.png),
   [1366x650](../design/screenshots/home-1366x650.png),
@@ -32,7 +33,7 @@ accent, and nothing said twice.
 | Navigation text | `#C9CCD2`, white on hover | Top links |
 | Hairline | `#23262B` | The rule above the feature row |
 | Outline | `#50545C` | Border of the secondary button |
-| Gold | `#F2C46A` | The mark, "build guide" in the headline, the main button, the feature link, focus rings, text selection |
+| Gold | `#F2C46A` | "build guide" in the headline, the main button, the feature link, focus rings, text selection. The brand mark is the app's four-link logo in its own gold gradient (`#F2D38C` to `#B8975A`, decision 48) |
 | On gold | `#15110A` | Text on the main button |
 
 Gold is the only accent. Green, amber and red appear only inside pictures of the app. Do not add a

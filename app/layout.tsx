@@ -4,6 +4,7 @@ import { preload } from "react-dom";
 import { SITE } from "../lib/page-metadata";
 import "./globals.css";
 import styles from "./layout.module.css";
+import { BrandMark } from "./brand-mark";
 import { NavLink } from "./nav-link";
 
 // The bare domain, so canonical addresses and link-preview pictures are absolute. Each page sets
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className={styles.shell}>
           <header className={styles.topbar}>
             <Link href="/" prefetch={false} className={styles.name}>
-              <span className={styles.mark} aria-hidden="true" />
+              <BrandMark />
               PoEssential
             </Link>
             <nav aria-label="Main" className={styles.links}>
