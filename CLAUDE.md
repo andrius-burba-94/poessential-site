@@ -30,8 +30,8 @@ Stop and ask at each of these. One yes covers one thing.
 - **Creating the GitHub repository.** It is public.
 - **Opening a pull request.** Show the branch, the reviews and a summary, then ask.
 - **Merging a pull request.**
-- **Building a page whose mockup is not approved.** Only the home page is approved. Features and
-  Download each need a rendered mockup and the owner's yes first.
+- **Building a page whose mockup is not approved.** Home, Features and Download are approved. Any new
+  page needs a rendered mockup and the owner's yes first.
 - **Any change on the server.** Only you, the Coordinator, run commands on the server, and only
   read-only ones without asking. Every command that writes, installs or reloads is shown to the
   owner exactly as it will run, with what it affects, and runs only after their yes. Subagents may
