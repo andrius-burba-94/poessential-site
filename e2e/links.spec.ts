@@ -3,7 +3,7 @@ import { DESKTOP, PAGES, expect, test } from "./support";
 // Pages linked to but not built yet. Features is step 5 and Download is step 4 of docs/PLAN.md:
 // in the pull request that builds each, remove it from this list and add it to the url list in
 // lighthouserc.json. The test fails as soon as a listed page exists, as a reminder.
-const NOT_BUILT_YET = new Set(["/features/"]);
+const NOT_BUILT_YET = new Set<string>([]);
 
 // The only other site the pages may link to: the app's own GitHub repository.
 const APP_REPO = "https://github.com/andrius-burba-94/PoEssential";

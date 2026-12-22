@@ -123,11 +123,17 @@ the download right under it.
 - On the real site, serve each panel at one, two and three times size through `srcset`, with
   `width` and `height` set, the Keep panel loaded eagerly with high priority and the Skip panel
   lazily. Never show a picture larger than its file.
-- Other real screens of the app are in `design/assets/` for the Features page: `home.webp`,
-  `item-targets.webp`, `passive-tree.webp` (1320x880 each), and frames from the demo clips
-  `gap.webp`, `patch.webp`, `filter.webp`, `tree.webp` (1280x720). The clip frames have a caption
-  banner and, in two cases, a mouse cursor burned in; crop around them or capture fresh ones from
-  the preview (`/gap.html`, `/patch.html`, `/tree.html`, `/settings.html`).
+- The Features page's pictures are fresh captures of the app's own windows from its design preview,
+  at three times size, made with [`design/tools/capture-features.mjs`](../design/tools/capture-features.mjs)
+  (its header says how). Each has a tighter crop for phones (`-phone`), shown up to 520px wide and
+  captured at four times size, so a 3x phone up to 430px wide never gets a picture smaller than
+  its slot. The copies in `public/images/features/` are WebP, downscaled only: the large pictures
+  at 640, 960, 1280, 1600 and 2048px (quality 90), the phone crops at 480, 720, 1080, 1290px and
+  full size (quality 80, which looks the same at that size and keeps the phone page light). The
+  in-game panel at the top is the home page's Skip panel, the same files.
+  The sample guide's title is made neutral at capture time, and the passive tree, which is made
+  up, carries a caption saying so (decision 47). The older screens in `design/assets/`
+  (`home.webp`, `item-targets.webp`, `passive-tree.webp` and the clip frames) are not used.
 - `design/assets/icon.png` is the app's icon, for the favicon.
 
 ## Words on the home page

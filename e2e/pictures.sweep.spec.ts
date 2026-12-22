@@ -16,7 +16,16 @@ const SCREENS: Screen[] = [
   ),
   { width: 3840, height: 2160, dpr: 1 },
   { width: 2560, height: 1440, dpr: 1.5 },
-  { width: 390, height: 844, mobile: true, dpr: 3 },
+  // Phones at density 3, where most of them are, and two at 2.
+  ...[
+    [430, 932],
+    [414, 896],
+    [390, 844],
+    [375, 667],
+    [360, 780],
+    [320, 640],
+  ].map(([width, height]) => ({ width, height, mobile: true, dpr: 3 })),
+  { width: 390, height: 844, mobile: true, dpr: 2 },
   { width: 360, height: 780, mobile: true, dpr: 2 },
 ];
 

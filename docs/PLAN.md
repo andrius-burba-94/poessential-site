@@ -48,7 +48,8 @@ Things found while testing Next.js 16.5.3 that the build must handle:
   legacy file. Budget fonts and pictures so the mobile Lighthouse score stays at 95 or more.
   Budgets, measured on the home page in step 1: script 150 KB, font 55 KB, pictures 150 KB on a
   phone and 170 KB on a computer, the whole page 400 KB on a phone, at most 14 requests; judge
-  Lighthouse by the median of 5 runs.
+  Lighthouse by the median of 5 runs. The Features page, which is made of pictures, allows 200 KB
+  of pictures and 16 requests on the phone test, within the same 400 KB total.
 - In the test build one background request returned "not found"
   (`/download/__next.download.__PAGE__.txt`), from a link to a second page. Cause, found in
   step 0: a prefetching `<Link>` asks for `{page}/__next.{page}.__PAGE__.txt`, but the export
@@ -304,10 +305,8 @@ Ask these in plain English, at the point they are needed, not all at once.
 4. **Statistics.** A light report or full dashboards? After launch.
 5. **The README says the installer "isn't signed yet".** The site says "unsigned", by the owner's
    decision. Mention it once so they can align the README if they wish.
-6. **Three pages.** Home, Features and Download ("and safety" dropped, decisions 38 and 42).
-   Confirm when showing the Features mockup.
-7. **Item pictures in screenshots.** The app shows the game's item pictures in its own windows.
-   Confirm that screenshots of the app showing them are fine on the site. Ask before step 5.
+6. **Three pages.** Answered: Home, Features and Download (decision 46).
+7. **Item pictures in screenshots.** Answered: fine, as the app shows them (decision 45).
 
 At launch, also remind the owner, once and in chat only, of the server risks listed at the end of
 `../private/server-notes.md`. Change none of them unasked.

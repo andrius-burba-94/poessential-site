@@ -9,7 +9,7 @@ test("every link to another site answers a HEAD request", async ({
   request,
   baseURL,
 }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   const page = await pageAt(DESKTOP);
   const external = new Set<string>();
   for (const { path } of PAGES) {
@@ -29,18 +29,38 @@ test("every link to another site answers a HEAD request", async ({
   }
   expect(external.size).toBeGreaterThan(0);
 
-  // One repeat per address absorbs a dropped connection; it is not a retry of the test.
+  // One repeat per address absorbs a dropped connection; it is not a retry of the test. When
+  // GitHub says "too many requests" (429, common on shared CI addresses), wait as it asks (at most
+  // 10 seconds) and ask again. A 429 says nothing about the link, so one that persists is a warning
+  // (in the report, and on CI a warning line in the log) rather than a failure; every
+  // other answer must be 2xx. If no link could be checked at all, the test fails.
+  let checked = 0;
   for (const url of external) {
     let answer = "no answer";
-    for (let attempt = 1; attempt <= 2; attempt++) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
       try {
         const response = await request.head(url, { maxRedirects: 10, timeout: 15_000 });
         answer = String(response.status());
         if (response.ok()) break;
+        if (response.status() === 429) {
+          const wait = Number(response.headers()["retry-after"]) || 5;
+          await new Promise((done) => setTimeout(done, Math.min(wait, 10) * 1000));
+        } else if (attempt === 2) {
+          break;
+        }
       } catch (error) {
         answer = String(error).split("\n")[0];
+        if (attempt === 2) break;
       }
     }
+    if (answer === "429") {
+      const note = `GitHub answered 429 (too many requests) for ${url}; this link was not checked.`;
+      // e2e/warnings-reporter.ts turns this note into a warning line in the CI log.
+      test.info().annotations.push({ type: "rate-limited", description: note });
+      continue;
+    }
+    checked++;
     expect.soft(answer, `HEAD ${url}`).toMatch(/^2\d\d$/);
   }
+  expect(checked, `outside links actually checked (of ${external.size}; the rest were rate-limited)`).toBeGreaterThan(0);
 });

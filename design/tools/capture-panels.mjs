@@ -13,7 +13,7 @@
 //
 // Then, in another terminal, with Chrome installed:
 //
-//   npm install --no-save puppeteer-core
+//   npm install --no-save puppeteer-core@26.1.0
 //   node capture-panels.mjs <output folder> [scale] [port]
 //
 // It writes panel-keep.png and panel-skip.png. Convert them to WebP (quality about 92) and to the

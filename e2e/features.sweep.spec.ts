@@ -1,0 +1,69 @@
+// The Features page across window sizes: nothing sticks out sideways, and every picture is at
+// least as sharp as the screen, with the phone crops below 521px. Chromium only.
+import {
+  SWEEP_SIZES,
+  type Screen,
+  expect,
+  loadPictures,
+  measureSideways,
+  settle,
+  sizeName,
+  test,
+} from "./support";
+
+for (const screen of SWEEP_SIZES) {
+  test(`at ${sizeName(screen)} the Features page does not scroll sideways`, async ({ pageAt }) => {
+    const page = await pageAt(screen, { reducedMotion: "reduce" });
+    await page.goto("/features/");
+    await settle(page);
+    const layout = await page.evaluate(measureSideways);
+    expect.soft(layout.docWidth, "page width").toBeLessThanOrEqual(layout.winWidth);
+    expect.soft(layout.outside, "past the window's edges").toEqual([]);
+  });
+}
+
+// The widths where the pictures change: the two-column layout (1100/1101) and the phone crops
+// (520/521), plus common screens.
+const WIDTHS: [number, number][] = [
+  [2000, 1170],
+  [1440, 900],
+  [1366, 768],
+  [1101, 800],
+  [1100, 800],
+  [1024, 768],
+  [521, 900],
+  [520, 900],
+  [430, 932],
+  [414, 896],
+  [390, 844],
+  [375, 667],
+  [360, 780],
+  [320, 640],
+];
+// Densities 1 and 2 everywhere; phones also at 3, where most of them are (the owner's rule: never
+// show a picture larger than its file).
+const SCREENS: Screen[] = WIDTHS.flatMap(([width, height]) =>
+  (width <= 430 ? [1, 2, 3] : [1, 2]).map((dpr) => ({ width, height, dpr, mobile: width <= 520 })),
+);
+
+for (const screen of SCREENS) {
+  const crop = screen.width <= 520 ? "phone" : "wide";
+  test(`at ${sizeName(screen)} every Features picture is at least as sharp as the screen, in its ${crop} crop`, async ({
+    pageAt,
+  }) => {
+    const page = await pageAt(screen, { reducedMotion: "reduce" });
+    await page.goto("/features/");
+    await settle(page);
+    const pictures = await page.evaluate(loadPictures);
+    expect(pictures.length, "pictures shown").toBe(7);
+    for (const p of pictures) {
+      expect
+        .soft(p.fileWidth, `${p.src} for ${(p.renderedWidth * p.dpr).toFixed(1)} screen pixels`)
+        .toBeGreaterThanOrEqual(p.renderedWidth * p.dpr - 0.5); // half a pixel for rounding
+      if (p.src.includes("/features/")) {
+        if (crop === "phone") expect.soft(p.src, "phone crop").toContain("-phone-");
+        else expect.soft(p.src, "wide crop").not.toContain("-phone-");
+      }
+    }
+  });
+}
