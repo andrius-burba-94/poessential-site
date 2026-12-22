@@ -30,6 +30,22 @@ const TYPES = {
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
 };
+// The fixed headers planned for the live server (docs/PLAN.md, step 7), sent with every response.
+// Strict-Transport-Security is left out: this server is plain HTTP on this computer, where browsers
+// ignore it. The live server sends it.
+const SECURITY_HEADERS = {
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  // Features the site never uses. clipboard-write is not listed: the Copy buttons need it.
+  "permissions-policy": [
+    "accelerometer", "autoplay", "bluetooth", "camera", "display-capture", "encrypted-media",
+    "fullscreen", "geolocation", "gyroscope", "hid", "idle-detection", "local-fonts", "magnetometer",
+    "microphone", "midi", "payment", "picture-in-picture", "publickey-credentials-get",
+    "screen-wake-lock", "serial", "usb", "xr-spatial-tracking",
+  ].map((feature) => `${feature}=()`).join(", "),
+  // The rest of the policy is in each page (lib/page-policy.ts). Browsers enforce both.
+  "content-security-policy": "frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+};
 const isText = (type) => /^text\/|json|xml|svg/.test(type);
 
 function isFile(path) {
@@ -58,6 +74,7 @@ function locate(pathname) {
 }
 
 createServer((req, res) => {
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { allow: "GET, HEAD" }).end();
     return;
