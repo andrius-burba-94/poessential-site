@@ -44,7 +44,7 @@ const SECURITY_HEADERS = {
     "screen-wake-lock", "serial", "usb", "xr-spatial-tracking",
   ].map((feature) => `${feature}=()`).join(", "),
   // The rest of the policy is in each page (lib/page-policy.ts). Browsers enforce both.
-  "content-security-policy": "frame-ancestors 'none'; base-uri 'self'; form-action 'none'",
+  "content-security-policy": "frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
 };
 const isText = (type) => /^text\/|json|xml|svg/.test(type);
 

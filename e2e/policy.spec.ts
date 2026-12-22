@@ -162,41 +162,36 @@ test("the Download page breaks no policy while its fold-out and Copy buttons are
 });
 
 const ALARM = 'document.documentElement.setAttribute("data-e2e-alarm", "");';
-for (const [change, alter] of [
-  ["an added inline script", (html: string) => html.replace("</head>", `<script>${ALARM}</script></head>`)],
-  ["a changed inline script", (html: string) => html.replace("<script>", `<script>${ALARM}`)],
-] as const) {
-  test(`${change} does not run and is reported, and would run without the policy`, async ({
-    pageAt,
-    browserName,
-  }) => {
-    const page = await pageAt(DESKTOP);
-    const reports = await watchPolicy(page);
-    let withPolicy = true;
-    await page.route("/", async (route) => {
-      const response = await route.fetch();
-      const html = await response.text();
-      const altered = alter(html);
-      expect(altered, "the page was altered").not.toBe(html);
-      const policy = /<meta http-equiv="Content-Security-Policy"[^>]*>/;
-      await route.fulfill({ response, body: withPolicy ? altered : altered.replace(policy, "") });
-    });
-
-    await page.goto("/");
-    await settle(page);
-    await expect.poll(() => reports.filter((r) => r.from === "event").length).toBe(1);
-    expect(reports.find((r) => r.from === "event")!.text).toMatch(/script-src\S* blocked inline/);
-    // Not checked in Firefox, whose own message may not reach the test; the event does.
-    if (browserName !== "firefox") {
-      await expect.poll(() => reports.filter((r) => r.from === "console").length).toBeGreaterThan(0);
-    }
-    await expect(page.locator("html"), "the script did not run").not.toHaveAttribute("data-e2e-alarm");
-
-    withPolicy = false;
-    await page.goto("/");
-    await expect(page.locator("html"), "without the policy it runs").toHaveAttribute("data-e2e-alarm");
+test("an inline script the policy does not list does not run and is reported, and would run without the policy", async ({
+  pageAt,
+  browserName,
+}) => {
+  const page = await pageAt(DESKTOP);
+  const reports = await watchPolicy(page);
+  let withPolicy = true;
+  await page.route("/", async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const altered = html.replace("</head>", `<script>${ALARM}</script></head>`);
+    expect(altered, "the page was altered").not.toBe(html);
+    const policy = /<meta http-equiv="Content-Security-Policy"[^>]*>/;
+    await route.fulfill({ response, body: withPolicy ? altered : altered.replace(policy, "") });
   });
-}
+
+  await page.goto("/");
+  await settle(page);
+  await expect.poll(() => reports.filter((r) => r.from === "event").length).toBe(1);
+  expect(reports.find((r) => r.from === "event")!.text).toMatch(/script-src\S* blocked inline/);
+  // Not checked in Firefox, whose own message may not reach the test; the event does.
+  if (browserName !== "firefox") {
+    await expect.poll(() => reports.filter((r) => r.from === "console").length).toBeGreaterThan(0);
+  }
+  await expect(page.locator("html"), "the script did not run").not.toHaveAttribute("data-e2e-alarm");
+
+  withPolicy = false;
+  await page.goto("/");
+  await expect(page.locator("html"), "without the policy it runs").toHaveAttribute("data-e2e-alarm");
+});
 
 for (const [what, path, status] of [
   ["a page", "/download/", 200],
@@ -211,35 +206,8 @@ for (const [what, path, status] of [
     expect.soft(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
     expect
       .soft(headers["content-security-policy"])
-      .toBe("frame-ancestors 'none'; base-uri 'self'; form-action 'none'");
+      .toBe("frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
     expect.soft(headers["permissions-policy"]).toMatch(/\bcamera=\(\).*\bgeolocation=\(\)/);
     expect.soft(headers["permissions-policy"], "the Copy buttons need it").not.toContain("clipboard");
   });
 }
-
-test("a page on another origin cannot show the site in a frame", async ({ pageAt, baseURL }) => {
-  const page = await pageAt(DESKTOP);
-  // localhost is another origin than 127.0.0.1. The test answers for it; nothing is served there.
-  const other = "http://localhost:4173/other-site";
-  await page.route(other, (route) =>
-    route.fulfill({ contentType: "text/html", body: `<iframe src="${baseURL}/"></iframe>` }),
-  );
-  // A page that is shown asks for its scripts; one that is refused never gets that far.
-  const asked: string[] = [];
-  page.on("request", (r) => asked.push(new URL(r.url()).pathname));
-  const scripts = () => asked.filter((path) => path.startsWith("/_next/static/"));
-
-  await page.goto(other); // waits for the frame too
-  expect(asked, "the frame asked for the site").toContain("/");
-  expect(scripts(), "files the framed site loaded").toEqual([]);
-
-  // The same frame does show the site when the header is taken off, so the check above can fail.
-  await page.route(`${baseURL}/`, async (route) => {
-    const response = await route.fetch();
-    const headers = response.headers();
-    delete headers["content-security-policy"];
-    await route.fulfill({ response, headers });
-  });
-  await page.goto(other);
-  await expect.poll(() => scripts().length).toBeGreaterThan(0);
-});

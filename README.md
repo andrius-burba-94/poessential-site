@@ -22,8 +22,8 @@ fails its checks, they stop with a message saying why. Set `GITHUB_TOKEN` to rai
 limit.
 
 After exporting, `npm run build` writes a Content-Security-Policy into every page
-(`scripts/page-policy.ts`) and stops if a page holds anything that policy would block. Don't run
-`next build` on its own: its pages have no policy.
+(`scripts/page-policy.ts`) and stops if a page has inline styles, inline event handlers or frames,
+which that policy blocks. Don't run `next build` on its own: its pages have no policy.
 
 Checks, as they run on every pull request:
 

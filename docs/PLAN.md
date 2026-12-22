@@ -208,29 +208,24 @@ Done in step 6:
   inline script per page and writes a `<meta http-equiv="Content-Security-Policy">` as the first
   element after `<meta charset>` in that page's `<head>`, before any script. Each page's policy:
   `default-src 'none'; script-src 'self' <its hashes>; style-src 'self'; img-src 'self'; font-src
-  'self'; connect-src 'self'; base-uri 'self'; form-action 'none'`. `connect-src` is for the
+  'self'; connect-src 'self'; base-uri 'none'; form-action 'none'`. `connect-src` is for the
   router's own page-data requests.
 - `npm run build:site` is the build and this step in one command. CI runs it, `npm run build` ends
   with it, and the deploy workflow must use one of the two, never `next build` alone.
-- It checks all pages before writing any, and stops the build when a page has an inline `<style>`,
-  a `style` or `on…` attribute, a `javascript:` link, a frame or embedded object, or markup it
-  cannot read exactly as a browser would. The built pages have none of these, so nothing needs
-  `'unsafe-inline'`. Keep it so in our code.
+- The build stops, writing nothing, when a page has an inline `<style>`, a `style` or `on…`
+  attribute, a `javascript:` link, or a frame or embedded object. The pages have none of these, so
+  nothing needs `'unsafe-inline'`. Keep it so in our code. Files from another domain are not caught
+  by the build; the browser blocks them and the browser tests fail.
 - The server sends the rest as fixed headers on every response, errors included:
   `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: strict-origin-when-cross-origin`, a `Permissions-Policy` that turns off
   features the site never uses (not `clipboard-write`, which the Copy buttons need), and
-  `Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; form-action 'none'`.
+  `Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; form-action 'none'`. Only
+  `frame-ancestors` needs the header; the other two also work from the page and are in both.
   `scripts/serve.mjs` sends the same headers for the browser tests, apart from
   `Strict-Transport-Security`, which browsers ignore over plain HTTP; copy the values from there.
-- Correction: `base-uri` and `form-action` do work from a meta tag, so each page carries them too.
-  Only `frame-ancestors` needs the header.
-- This split is a recommendation, not a tested fact. `security-engineer` must confirm it in
-  Chrome, Firefox and WebKit with no console violations, or propose a better one.
-- Tested on the step 1 build: per-page script hashes with `style-src 'self'` gave no violations in
-  Chrome or Firefox, so `'unsafe-inline'` is not needed for styles. Next.js sets its route
-  announcer's style from script (`element.style`), which the policy does not govern. The home page
-  had 10 inline scripts and the not-found pages 6 each; their contents change with every build.
+- Confirmed by `security-engineer` on 22 December 2026: no violations on any page in Chromium,
+  Firefox and WebKit, on a computer and a phone size. `e2e/policy.spec.ts` keeps checking it.
 - **Done when:** no `'unsafe-inline'` for scripts, no violations on any page, and an automated
   test fails if an exported page has an inline script whose hash is not in its policy.
 
@@ -247,8 +242,9 @@ Done in step 6:
   shortened (for example the last part of an IPv4 address and most of an IPv6 address zeroed) and
   kept up to a year, then deleted.
 - The deploy workflow builds the site itself from the commit it deploys, with `npm run release-data`
-  and `npm run build:site` as CI does (step 7). It never takes files from
-  a pull request's run (security review of step 2).
+  and `npm run build:site` as CI does (step 7). It never takes files from a pull request's run
+  (security review of step 2). Pre-compressed files, if used, are made after `build:site`, or
+  visitors would get pages without their policy.
 - Compression must match what Lighthouse CI measured: nginx's default `gzip_comp_level 1` makes the
   scripts about 155 KB, over the 150 KB budget. Serve pre-compressed files (`gzip_static`, written
   at build time) or set `gzip_comp_level 6` with `gzip_types` for JavaScript, CSS and SVG, then
