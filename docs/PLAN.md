@@ -1,8 +1,8 @@
 # Build plan for poessential.com
 
-Status on 22 December 2026: steps 0 to 7 are done and merged, and the Home, Features and Download
-pages are all approved by the owner. Step 8 (server and first deploy) is being prepared. Step 9 has
-not started. Nothing on the server has been changed.
+Status on 22 December 2026: steps 0 to 8 are done and https://poessential.com is live. The Home,
+Features and Download pages are all approved by the owner. Deploys are started by hand. Step 9
+(keeping downloads current) has not started.
 
 ![Approved home page](../design/screenshots/home-2000x1170.png)
 
@@ -14,12 +14,12 @@ offers the download.
 | Page | Address | Content | Design status |
 |---|---|---|---|
 | Home | `/` | One window, no scrolling on a computer: what the app is, its real in-game panels, the download, five tools named in a row. On a phone: headline, panel, download, then the rest | **Approved** (direction G) |
-| Features | `/features/` | How it works in three steps, then every tool with a real picture | Needs a mockup and approval |
-| Download and safety | `/download/` | Both files with version, date, size and SHA-256; the Windows warning; what Linux needs; updates; what the app touches; what the server logs; contact | Needs a mockup and approval |
+| Features | `/features/` | How it works in three steps, then every tool with a real picture | **Approved** (decision 47) |
+| Download and safety | `/download/` | Both files with version, date, size and SHA-256; the Windows warning; what Linux needs; updates; what the app touches; what the server logs; contact | **Approved** |
 | Not found | `/404.html` | Short message and a link home | Follows the system; no approval needed |
 
-The three-page split is proposed, not yet confirmed by the owner (open question 6). The home page's
-"See every feature" link and "here's why" link assume it.
+The owner confirmed the three-page split (decision 46). The home page's "See every feature" link and
+"here's why" link rely on it.
 
 Not in this build, and not to be mentioned on the site: build guides, accounts, statistics pages.
 They come later (decisions 3, 4 and 19).
@@ -242,7 +242,8 @@ Done in step 6:
   live home page is byte for byte the one just built (which includes the version), the not-found
   page answers 404, and the security headers are there. The deploy secrets belong to the GitHub
   environment `production`, limited to `main`, not to the repository as a whole. That environment
-  must be created before the first run: GitHub would make a missing one without the limit.
+  must be created before the first run: GitHub would make a missing one without the limit. When the
+  connection times out, the copy is tried up to three times; no other failure is repeated.
 - Rollback is running the same workflow by hand with an earlier commit of `main`, then reverting the
   bad commit there. The oldest that can be deployed is step 7's, the first with `build:site`. Until
   the owner gives a standing yes, the workflow runs only by hand.

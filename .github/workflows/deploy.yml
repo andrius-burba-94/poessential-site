@@ -138,9 +138,15 @@ jobs:
           ssh="ssh -F /dev/null -i $private/key -o IdentitiesOnly=yes -o BatchMode=yes"
           ssh+=" -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$private/known_hosts"
           ssh+=" -o GlobalKnownHostsFile=/dev/null -o ConnectTimeout=20"
-          code=0
-          rsync -rpc --chmod=D755,F644 --delete --delete-delay --delay-updates --timeout=60 \
-            -e "$ssh" site/ "$DEPLOY_USER@$DEPLOY_HOST:site/" > "$private/output" 2>&1 || code=$?
+          # A connection that times out is tried again (it happened at the launch); nothing else is.
+          for try in 1 2 3; do
+            code=0
+            rsync -rpc --chmod=D755,F644 --delete --delete-delay --delay-updates --timeout=60 \
+              -e "$ssh" site/ "$DEPLOY_USER@$DEPLOY_HOST:site/" > "$private/output" 2>&1 || code=$?
+            [ "$code" -eq 255 ] && grep -q "timed out" "$private/output" && [ "$try" -lt 3 ] || break
+            echo "Attempt $try: the connection timed out. Trying again."
+            sleep 15
+          done
           if [ "$code" -ne 0 ]; then
             # The messages can name the server, its address and its folders, and logs are public.
             reason="the server refused or stopped the copy"
