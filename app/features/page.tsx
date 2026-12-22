@@ -169,7 +169,9 @@ export default function Features() {
       <div className={styles.hero}>
         <div className={styles.lead}>
           <h1 className={`display ${styles.headline}`}>What you get.</h1>
-          <p className={`intro ${styles.sentence}`}>What PoEssential does, for Path of Exile 1 and 2.</p>
+          <p className={`intro ${styles.sentence}`}>
+            What PoEssential does, for <span className={styles.nowrap}>Path of Exile 1 and 2.</span>
+          </p>
           <p className={styles.fine}>Every picture is PoEssential&apos;s own screen, filled with sample data.</p>
           <Link href="/download/" prefetch={false} className={`${styles.button} ${styles.phoneOnly}`}>
             <DownloadIcon />
