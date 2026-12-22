@@ -1,0 +1,190 @@
+name: deploy
+
+# Builds one commit of main and puts it on https://poessential.com/. Run by hand only.
+# To roll back, run it with the full SHA of an earlier commit on main.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full SHA of a commit on main. Leave empty for the current main.
+        required: false
+        type: string
+
+permissions: {}
+
+concurrency:
+  # One deploy at a time; a running one is never cancelled.
+  group: deploy
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Everything that runs code from npm packages happens here, without any deploy secret.
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      files: ${{ steps.count.outputs.files }}
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - name: Check out main with its history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Switch to the commit to deploy
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          commit=${COMMIT:-$(git rev-parse origin/main)}
+          if ! [[ $commit =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Give the full 40-character SHA of a commit on main, or leave it empty."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$commit" origin/main 2>/dev/null; then
+            echo "::error::That commit is not on main. Nothing was deployed."
+            exit 1
+          fi
+          git checkout --quiet --detach "$commit"
+          git log -1 --format='Deploying %H'
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Read the latest app release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run release-data
+
+      - name: Build
+        # The build plus the security policy in each page; never "next build" alone.
+        run: npm run build:site
+
+      - name: Count the files
+        id: count
+        run: echo "files=$(find out -type f | wc -l)" >> "$GITHUB_OUTPUT"
+
+      - name: Hand the built site to the deploy job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deploy-site
+          path: out/
+          if-no-files-found: error
+          retention-days: 3
+
+  # Holds the key, so it installs nothing and runs no code from the repository or its packages.
+  # The "production" environment gives its secrets only to runs on main.
+  deploy:
+    name: deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://poessential.com/
+    steps:
+      - name: Get the site this run built
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: deploy-site
+          path: site
+
+      - name: Refuse an incomplete site
+        # The copy deletes whatever is not in this folder, so a partial one would damage the site.
+        env:
+          EXPECTED_FILES: ${{ needs.build.outputs.files }}
+        run: |
+          stop() { echo "::error::$1 Nothing was deployed."; exit 1; }
+          [ "$(find site -type f | wc -l)" = "$EXPECTED_FILES" ] || stop "Files are missing."
+          [ -z "$(find site ! -type f ! -type d)" ] || stop "Found something other than files."
+          [ -z "$(find site -mindepth 1 -name '.*')" ] || stop "Found a hidden file."
+          for page in index.html 404.html features/index.html download/index.html; do
+            grep -q 'http-equiv="Content-Security-Policy"' "site/$page" || stop "$page has no policy."
+            grep -q '</html>' "site/$page" || stop "$page is cut short."
+          done
+          [ -n "$(find site/_next/static -name '*.js')" ] || stop "The scripts are missing."
+
+      - name: Copy the site to the server
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        # -c compares contents, so unchanged files keep their date and browsers keep their copy.
+        # Owners, groups, dates and links are never sent, and the modes are fixed here.
+        # New files are swapped in together at the end, and old ones deleted only after that.
+        run: |
+          : "${DEPLOY_SSH_KEY:?is not set}" "${DEPLOY_KNOWN_HOSTS:?is not set}"
+          : "${DEPLOY_HOST:?is not set}" "${DEPLOY_USER:?is not set}"
+          umask 077
+          private=$(mktemp -d)
+          trap 'rm -rf "$private"' EXIT
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$private/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$private/known_hosts"
+
+          ssh="ssh -F /dev/null -i $private/key -o IdentitiesOnly=yes -o BatchMode=yes"
+          ssh+=" -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$private/known_hosts"
+          ssh+=" -o GlobalKnownHostsFile=/dev/null -o ConnectTimeout=20"
+          code=0
+          rsync -rpc --chmod=D755,F644 --delete --delete-delay --delay-updates --timeout=60 \
+            -e "$ssh" site/ "$DEPLOY_USER@$DEPLOY_HOST:/" > "$private/output" 2>&1 || code=$?
+          if [ "$code" -ne 0 ]; then
+            # The messages can name the server, its address and its folders, and logs are public.
+            echo "::error::The copy failed with rsync exit code $code (255: could not connect or" \
+              "log in; 12: the server refused or dropped it; 23: some files were not copied)."
+            exit 1
+          fi
+          echo "Copied."
+
+      - name: Check the live site
+        run: |
+          headers=(
+            "strict-transport-security: max-age="
+            "x-content-type-options: nosniff"
+            "referrer-policy: strict-origin-when-cross-origin"
+            "permissions-policy: accelerometer=()"
+            "content-security-policy: frame-ancestors 'none'"
+          )
+          # try PATH STATUS FILE: the address answers with this status, exactly this file's bytes
+          # and the security headers.
+          try() {
+            local status header
+            status=$(curl -s --max-time 20 -o "$RUNNER_TEMP/body" -D "$RUNNER_TEMP/headers" \
+              -w '%{http_code}' "https://poessential.com$1") || true
+            [ "$status" = "$2" ] || { problem="status $status instead of $2"; return 1; }
+            cmp -s "$RUNNER_TEMP/body" "site/$3" || { problem="not the page just built"; return 1; }
+            for header in "${headers[@]}"; do
+              grep -qiF "$header" "$RUNNER_TEMP/headers" ||
+                { problem="header missing or different: $header"; return 1; }
+            done
+          }
+          check() {
+            for attempt in 1 2 3 4; do
+              if try "$@"; then echo "OK: $1"; return; fi
+              echo "Attempt $attempt, $1: $problem"
+              sleep 5
+            done
+            echo "::error::The files were copied, but https://poessential.com$1 is wrong: $problem"
+            exit 1
+          }
+          script=$(cd site && find _next/static -name '*.js' | sort | head -n 1)
+          check / 200 index.html
+          check /no-such-page/ 404 404.html
+          check "/$script" 200 "$script"
