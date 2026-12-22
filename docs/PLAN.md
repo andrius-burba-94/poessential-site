@@ -188,11 +188,21 @@ Brought forward so every later page is checked as it is built.
 - **Done when:** no picture is shown larger than its file, and the checks from step 2 pass.
 
 ### Step 6: site furniture
-- The not-found page in the site's design (step 0 added a plain one), favicon from
-  `design/assets/icon.png` including `/favicon.ico`, page titles and descriptions, an Open Graph
-  picture, `robots.txt`, `sitemap.xml`, canonical addresses on the bare domain.
-- A short `SECURITY.md`: report problems privately through GitHub's "Report a vulnerability"
-  (switched on in step 0).
+Done in step 6:
+- Icons from `design/assets/icon.png`, downscaled only: `/favicon.ico` (16, 32 and 48 px), the
+  existing 256 px `icon.png` and a 180 px apple touch icon.
+- One title pattern ("PoEssential · Follow your build guide while you play", "Features ·
+  PoEssential", "Download · PoEssential", "Page not found · PoEssential") and a description per
+  page from its own words, set through `lib/page-metadata.ts`.
+- Canonical addresses on `https://poessential.com` with the trailing slash, and Open Graph and
+  X/Twitter (`summary_large_image`) tags from the same words.
+- A 1200x630 link-preview picture, `public/og.png`, rendered in the approved look by
+  `design/tools/render-og-image.mjs` from `design/tools/og-image.html`.
+- `robots.txt` (everything allowed, points to the sitemap) and `sitemap.xml` (Home, Features,
+  Download), written at build time by `app/robots.ts` and `app/sitemap.ts`. The not-found page
+  is not listed and is marked noindex.
+- `SECURITY.md`: report problems privately through GitHub's "Report a vulnerability".
+- The not-found page already follows the site's design (decision 36).
 
 ### Step 7: security headers
 - After each build, compute the SHA-256 of every inline script and inline `<style>` block per page

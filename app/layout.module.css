@@ -21,7 +21,7 @@
 .name {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   font-stretch: 125%;
   font-weight: 800;
   font-size: 21px;
@@ -29,11 +29,10 @@
   text-decoration: none;
 }
 
-.mark {
-  width: 11px;
-  height: 11px;
-  background: var(--gold);
-  transform: rotate(45deg);
+/* Centred on the capitals, which sit about a pixel above the middle of the line. */
+.name svg {
+  position: relative;
+  top: -1px;
 }
 
 .links {

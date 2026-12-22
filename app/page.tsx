@@ -1,7 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { loadRelease } from "../lib/load-release";
 import { shortSha } from "../lib/release";
+import { pageMetadata } from "../lib/page-metadata";
 import styles from "./page.module.css";
+
+export const metadata: Metadata = pageMetadata(
+  "PoEssential · Follow your build guide while you play",
+  "PoEssential helps you follow your build guide while you play Path of Exile 1 and 2. One key checks any item, with numbers from Path of Building. Free, open source, Windows and Linux.",
+  "/",
+);
 
 // The latest release, read from GitHub just before the build (scripts/release-data.ts).
 const release = loadRelease();
