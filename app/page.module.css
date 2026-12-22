@@ -733,7 +733,8 @@
     display: flex;
     align-items: center;
     min-height: 44px;
-    font-size: clamp(12.5px, 3.9vw, 14px);
+    /* Both on one line at 360px, also where a phone draws the letters a tenth wider. */
+    font-size: clamp(12.5px, 3.65vw, 14px);
     font-weight: 700;
     white-space: nowrap;
     text-underline-offset: 5px;
