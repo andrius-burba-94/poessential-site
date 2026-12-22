@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "../../lib/page-metadata";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = {
-  title: "Features · PoEssential",
-  description:
-    "What PoEssential does, for Path of Exile 1 and 2: the item check against your guide, your guide at a glance, item targets, the passive tree, guide gap, patch impact and the loot filter.",
-};
+export const metadata: Metadata = pageMetadata(
+  "Features · PoEssential",
+  "What PoEssential does, for Path of Exile 1 and 2: the item check against your guide, your guide at a glance, item targets, the passive tree, guide gap, patch impact and the loot filter.",
+  "/features/",
+);
 
 const FEATURES_DOC = "https://github.com/andrius-burba-94/PoEssential/blob/main/docs/features.md";
 

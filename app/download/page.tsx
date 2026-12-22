@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { loadRelease } from "../../lib/load-release";
+import { pageMetadata } from "../../lib/page-metadata";
 import { CopyButton } from "./copy-button";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = {
-  title: "Download PoEssential",
-  description:
-    "Download PoEssential, free and open source, for Path of Exile 1 and 2 on Windows and Linux: how to install it on each, what Linux needs, and how updates work.",
-};
+export const metadata: Metadata = pageMetadata(
+  "Download · PoEssential",
+  "Download PoEssential, free and open source, for Path of Exile 1 and 2 on Windows and Linux: how to install it on each, what Linux needs, and how updates work.",
+  "/download/",
+);
 
 // The latest release, read from GitHub just before the build (scripts/release-data.ts).
 const release = loadRelease();
