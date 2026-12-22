@@ -1,6 +1,7 @@
 // Renders the link-preview picture (public/og.png, 1200x630) from og-image.html beside this file.
 // The template uses the site's own font and the Keep panel picture from public/, so it is served
-// from a small server on 127.0.0.1 for the length of the render; nothing else is fetched.
+// from a small server on 127.0.0.1 for the length of the render: the template at "/", files from
+// public/ only. The browser is stopped from asking any other host.
 //
 // With Chrome installed, from this folder:
 //
@@ -14,7 +15,7 @@ import puppeteer from "puppeteer-core";
 import sharp from "sharp";
 import { createServer } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { extname, join, normalize } from "node:path";
+import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -39,7 +40,7 @@ const TYPES = { ".html": "text/html", ".woff2": "font/woff2", ".webp": "image/we
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
   const file = path === "/" ? join(here, "og-image.html") : normalize(join(publicDir, path));
-  if (!file.startsWith(publicDir) && !file.endsWith("og-image.html")) return res.writeHead(403).end();
+  if (path !== "/" && !file.startsWith(publicDir + sep)) return res.writeHead(403).end();
   if (!existsSync(file) || !statSync(file).isFile()) return res.writeHead(404).end();
   res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" }).end(readFileSync(file));
 });
@@ -49,8 +50,11 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 const browser = await puppeteer.launch({ executablePath, headless: true, args: ["--hide-scrollbars"] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
+await page.setRequestInterception(true);
 page.on("request", (r) => {
-  if (!r.url().startsWith(base)) throw new Error(`The template asked for another host: ${r.url()}`);
+  if (r.url().startsWith(base)) return r.continue();
+  console.error(`Blocked a request to another host: ${r.url()}`);
+  return r.abort();
 });
 await page.goto(base, { waitUntil: "networkidle0" });
 await page.evaluate(() => document.fonts.ready);

@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { pageMetadata } from "./page-metadata.ts";
 
-test("pageMetadata uses the same words for the page, link previews and X", () => {
+test("pageMetadata uses the same words for the page and link previews", () => {
   const m = pageMetadata("Features · PoEssential", "What it does.", "/features/");
-  assert.deepEqual(m.title, { absolute: "Features · PoEssential" });
+  assert.equal(m.title, "Features · PoEssential");
   assert.equal(m.description, "What it does.");
   assert.equal(m.alternates?.canonical, "/features/");
   const og = m.openGraph as Record<string, unknown>;
@@ -12,9 +12,8 @@ test("pageMetadata uses the same words for the page, link previews and X", () =>
   assert.equal(og.description, "What it does.");
   assert.equal(og.url, "/features/");
   assert.equal(og.type, "website");
-  const twitter = m.twitter as Record<string, unknown>;
-  assert.equal(twitter.card, "summary_large_image");
-  assert.equal(twitter.title, "Features · PoEssential");
+  // X falls back to the Open Graph tags; it only needs the large-picture card.
+  assert.deepEqual(m.twitter, { card: "summary_large_image" });
 });
 
 test("pageMetadata gives every page the 1200x630 preview picture with a description", () => {

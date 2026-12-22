@@ -4,7 +4,7 @@ import Link from "next/link";
 // Not listed in the sitemap, no canonical address or link preview. Next.js marks this page
 // noindex itself.
 export const metadata: Metadata = {
-  title: { absolute: "Page not found · PoEssential" },
+  title: "Page not found · PoEssential",
   description: "There's nothing at this address.",
 };
 
