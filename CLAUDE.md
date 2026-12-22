@@ -52,10 +52,11 @@ Stop and ask at each of these. One yes covers one thing.
   any way."
 - **Pictures.** No Grinding Gear Games logos, and no game artwork used as decoration or branding.
   Screenshots of the app's own interface are fine, including the item pictures the app itself
-  shows (open question 7 in the plan asks the owner to confirm this).
+  shows (decision 45), and in the clip on Features, whose caption says that its inventory is a
+  stand-in (decision 59).
 - **Downloads** link to the versioned GitHub Release file that matches the version, date and
   SHA-256 the site shows. On the Download page the SHA-256 sits in the optional "Check the file"
-  fold-out, not beside the buttons (decision 41); the home page's fine print keeps its short form.
+  fold-out and nowhere else on the site (decisions 41 and 58).
   Never rehost binaries. Never type version data by hand.
 - **Privacy.** No cookies, no tracking script, no request from the pages to any other domain
   (self-host the font).

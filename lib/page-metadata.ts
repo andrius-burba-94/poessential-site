@@ -9,7 +9,7 @@ const PREVIEW_IMAGE = {
   url: "/og.png",
   width: 1200,
   height: 630,
-  alt: "PoEssential: Follow your build guide while you play. The in-game panel, drawn by the app's own code with its sample items, says Keep for a ring, a strong match, with full DPS up 5.8 percent.",
+  alt: "PoEssential, for Path of Exile 1 and 2: Follow your build guide while you play. The in-game panel, with sample data, says Keep for an amulet, with full DPS up 5.8 percent.",
 };
 
 /** `path` is the page's address on the site, with its trailing slash: "/", "/features/". */

@@ -4,8 +4,8 @@ import type { Page } from "@playwright/test";
 import { DESKTOP, PAGES, expect, test } from "./support";
 
 const SITE = "https://poessential.com";
-// "Features · PoEssential", or the home page's "PoEssential · Follow your build guide…".
-const TITLE = /^(?:\S.* · PoEssential|PoEssential · \S.*)$/;
+// Every title names the app; those of pages people search for also name the game.
+const TITLE = /\bPoEssential\b/;
 
 const INDEXED = PAGES.filter((p) => p.status === 200);
 const NOT_FOUND = PAGES.find((p) => p.status === 404)!;
@@ -33,6 +33,7 @@ test("every page has its own title and description, in the site's pattern", asyn
     await page.goto(path);
     const head = await readHead(page);
     expect(head.title, `title of ${path}`).toMatch(TITLE);
+    if (path !== NOT_FOUND.path) expect(head.title, `title of ${path}`).toMatch(/\bPath of Exile\b/);
     expect(head.meta.description?.length ?? 0, `description of ${path}`).toBeGreaterThanOrEqual(30);
     titles.push(head.title);
     descriptions.push(head.meta.description);

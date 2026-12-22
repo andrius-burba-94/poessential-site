@@ -10,6 +10,31 @@
   font-display: swap;
 }
 
+/* Until that file arrives: Arial, scaled to Archivo's width, so the page doesn't jump when it does. */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial");
+  font-weight: 400 600;
+  font-stretch: 100%;
+  size-adjust: 97.8%;
+}
+
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial Bold");
+  font-weight: 700 800;
+  font-stretch: 100%;
+  size-adjust: 97.8%;
+}
+
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial Bold");
+  font-weight: 700 800;
+  font-stretch: 125%;
+  size-adjust: 111.7%;
+}
+
 :root {
   --page: #0a0b0d;
   --text: #f4f5f6;
@@ -17,7 +42,7 @@
   --text-muted: #a9adb6;
   --nav: #c9ccd2;
   --hairline: #23262b;
-  --outline: #50545c;
+  --outline: #7a7f89;
   --gold: #f2c46a;
   --on-gold: #15110a;
   --selection-text: #0b0c0e;
@@ -48,13 +73,17 @@ html {
 body {
   margin: 0;
   color: var(--text);
-  font-family: "Archivo", "Segoe UI", sans-serif;
+  font-family: "Archivo", "Archivo Fallback", "Segoe UI", sans-serif;
   font-size: 17px;
   line-height: 1.5;
 }
 
 a {
   color: inherit;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
 }
 
 a:focus-visible {
@@ -67,12 +96,27 @@ a:focus-visible {
   color: var(--selection-text);
 }
 
+/* Room below a line that is scrolled to (after-download.tsx). */
+[role="status"] {
+  scroll-margin-block: 16px;
+}
+
+/* Read out by a screen reader, not shown. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Shared text styles: the headline and the sentence under it, on the home and not-found pages. */
 .display {
   margin: 0;
   font-stretch: 125%;
   font-weight: 800;
-  font-size: clamp(34px, min(3.5vw, 8.5vh), 70px);
+  font-size: clamp(34px, min(3.3vw, 8vh), 62px);
   line-height: 0.98;
   letter-spacing: -0.03em;
 }
@@ -80,7 +124,7 @@ a:focus-visible {
 .intro {
   margin: 0;
   max-width: 30em;
-  font-size: clamp(18px, 1.5vw, 23px);
+  font-size: clamp(17px, 1.3vw, 21px);
   line-height: 1.45;
   color: var(--text-secondary);
 }
@@ -92,6 +136,18 @@ a:focus-visible {
 
   .intro {
     font-size: 17px;
+  }
+}
+
+/* Windows high-contrast themes drop backgrounds and shadows, which is all that shapes a button. */
+@media (forced-colors: active) {
+  a[class],
+  button {
+    border: 1px solid;
+  }
+
+  .display {
+    line-height: 1.15;
   }
 }
 

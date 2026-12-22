@@ -1,20 +1,21 @@
 import { DESKTOP, PAGES, expect, test } from "./support";
 
-// Pages linked to but not built yet. Features is step 5 and Download is step 4 of docs/PLAN.md:
-// in the pull request that builds each, remove it from this list and add it to the url list in
-// lighthouserc.json. The test fails as soon as a listed page exists, as a reminder.
-const NOT_BUILT_YET = new Set<string>([]);
-
-// The only other site the pages may link to: the app's own GitHub repository.
+// The only other sites the pages may link to: the app's own GitHub repository, and the one page
+// with Grinding Gear Games' rules for tools.
 const APP_REPO = "https://github.com/andrius-burba-94/PoEssential";
+const GGG_RULES = "https://www.pathofexile.com/developer/docs#policy";
 
-// The one email address the site shows (decision 43).
-const CONTACT = "mailto:contact@poessential.com";
+// The one email address the site shows (decision 43), and the phone button's empty email with the
+// site's address in it, for browsers without scripts.
+const MAIL = [
+  "mailto:contact@poessential.com",
+  "mailto:?subject=PoEssential&body=https%3A%2F%2Fpoessential.com%2F",
+];
 
 const FILES = ["PoEssential-Setup.exe", "PoEssential-x86_64.AppImage"];
 
 for (const { name, path } of PAGES) {
-  test(`every link on ${name} resolves, and other links go to the app's repository`, async ({
+  test(`every link on ${name} resolves, and other links go where they may`, async ({
     pageAt,
     request,
     baseURL,
@@ -30,9 +31,10 @@ for (const { name, path } of PAGES) {
     for (const href of hrefs) {
       const url = new URL(href);
       if (url.protocol === "mailto:") {
-        expect(href, "the only email link is the contact address").toBe(CONTACT);
+        expect(MAIL, "email links the site may have").toContain(href);
         continue;
       }
+      if (href === GGG_RULES) continue;
       if (url.origin !== origin) {
         expect(href, `${href} leaves the site for somewhere other than the app's repository`).toMatch(
           new RegExp(`^${APP_REPO.replace(/[./]/g, "\\$&")}(/|$)`),
@@ -40,10 +42,6 @@ for (const { name, path } of PAGES) {
         continue;
       }
       const response = await request.get(url.pathname);
-      if (NOT_BUILT_YET.has(url.pathname)) {
-        expect(response.status(), `${url.pathname} now exists: remove it from NOT_BUILT_YET`).toBe(404);
-        continue;
-      }
       expect(response.status(), `${href} answers`).toBe(200);
       if (url.hash) {
         const id = decodeURIComponent(url.hash.slice(1));
@@ -61,19 +59,19 @@ test("the download buttons link to the release files for the version shown on th
   const page = await pageAt(DESKTOP);
   await page.goto("/");
   // The browser job does not build, so the version comes from the page's own fine print.
-  const fine = await page.getByText(/Version \d+\.\d+\.\d+,/).innerText();
+  const fine = await page.getByText(/Version \d+\.\d+\.\d+,/).filter({ visible: true }).innerText();
   const version = /Version (\d+\.\d+\.\d+),/.exec(fine)?.[1];
   expect(version, "the page shows a version").toBeTruthy();
   const DOWNLOADS = FILES.map((file) => `${APP_REPO}/releases/download/v${version}/${file}`);
   const downloads = await page
     .locator("a[href*='/releases/download/']")
     .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
-  expect(downloads.sort()).toEqual([...DOWNLOADS].sort());
+  expect([...new Set(downloads)].sort()).toEqual([...DOWNLOADS].sort());
   await expect(page.getByRole("link", { name: "Download for Windows" })).toHaveAttribute(
     "href",
     DOWNLOADS[0],
   );
-  await expect(page.getByRole("link", { name: "Linux AppImage" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Download for Linux" })).toHaveAttribute(
     "href",
     DOWNLOADS[1],
   );

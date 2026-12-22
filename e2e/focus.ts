@@ -8,7 +8,8 @@ export const OUTSIDE = "(focus left the page)";
 
 /**
  * Marks every focusable element and returns their labels in document order and in visual order
- * (row by row from the top, left to right within a row), plus any positive tabindex.
+ * (row by row from the top, left to right within a row; the Download page's two columns of fold-outs
+ * one column after the other), plus any positive tabindex.
  */
 export function markStops() {
   const stops = [
@@ -17,27 +18,39 @@ export function markStops() {
     ),
     // checkVisibility, not just a box: inside a closed fold-out Chromium keeps boxes for the
     // hidden content (content-visibility), though Tab rightly skips it.
-  ].filter((el) => el.tabIndex >= 0 && el.getClientRects().length > 0 && el.checkVisibility());
+  ].filter((el) => el.tabIndex >= 0 && el.getClientRects().length > 0 && el.checkVisibility({ visibilityProperty: true }));
+  const columns = [...document.querySelectorAll("[class*='foldColumn']")];
   const items = stops.map((el, i) => {
     const label = (el.textContent || el.getAttribute("aria-label") || el.tagName).trim();
     el.dataset.e2eStop = String(i);
     el.dataset.e2eLabel = label;
     const first = el.getClientRects()[0];
-    return { label, top: first.top + scrollY, bottom: first.bottom + scrollY, left: first.left };
+    const column = columns.findIndex((c) => c.contains(el));
+    return { label, column, top: first.top + scrollY, bottom: first.bottom + scrollY, left: first.left };
   });
-  const rows: { bottom: number; items: typeof items }[] = [];
-  for (const item of [...items].sort((a, b) => a.top - b.top || a.left - b.left)) {
-    const row = rows.at(-1);
-    if (row && item.top < row.bottom - 2) {
-      row.items.push(item);
-      row.bottom = Math.max(row.bottom, item.bottom);
-    } else {
-      rows.push({ bottom: item.bottom, items: [item] });
+  const byRow = (some: typeof items) => {
+    const rows: { bottom: number; items: typeof items }[] = [];
+    for (const item of [...some].sort((a, b) => a.top - b.top || a.left - b.left)) {
+      const row = rows.at(-1);
+      if (row && item.top < row.bottom - 2) {
+        row.items.push(item);
+        row.bottom = Math.max(row.bottom, item.bottom);
+      } else {
+        rows.push({ bottom: item.bottom, items: [item] });
+      }
     }
-  }
+    return rows.flatMap((row) => row.items.sort((a, b) => a.left - b.left));
+  };
+  const top = columns.length ? columns[0].getBoundingClientRect().top + scrollY : Infinity;
+  const plain = items.filter((item) => item.column < 0);
+  const visual = [
+    ...byRow(plain.filter((item) => item.top < top)),
+    ...columns.flatMap((_, i) => byRow(items.filter((item) => item.column === i))),
+    ...byRow(plain.filter((item) => item.top >= top)),
+  ];
   return {
     documentOrder: items.map((item) => item.label),
-    visualOrder: rows.flatMap((row) => row.items.sort((a, b) => a.left - b.left)).map((i) => i.label),
+    visualOrder: visual.map((item) => item.label),
     positiveTabindex: stops.filter((el) => el.tabIndex > 0).map((el) => el.outerHTML.slice(0, 80)),
   };
 }
@@ -67,9 +80,21 @@ export async function focused(page: Page) {
         style: style.outlineStyle,
         width: parseFloat(style.outlineWidth),
         color: style.outlineColor,
-        // At least partly in the window (WCAG 2.4.11). Firefox leaves a partly visible link where
-        // it is rather than scrolling it fully into view.
-        inView: box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth,
+        // At least partly in the window and not behind a bar that stays in view (WCAG 2.4.11).
+        // Firefox leaves a partly visible link where it is rather than scrolling it fully into view.
+        inView:
+          box.bottom >
+            Math.max(
+              0,
+              ...[...document.querySelectorAll("header, nav")]
+                .filter((bar) => getComputedStyle(bar).position === "sticky" && !bar.contains(el))
+                .map((bar) => bar.getBoundingClientRect())
+                .filter((bar) => bar.top <= 0)
+                .map((bar) => bar.bottom),
+            ) &&
+          box.top < innerHeight &&
+          box.right > 0 &&
+          box.left < innerWidth,
       },
     };
   }, OUTSIDE);

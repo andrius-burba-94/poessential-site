@@ -6,9 +6,9 @@ import { SWEEP_SIZES as SIZES, expect, measureHome, settle, sizeName, test } fro
 for (const screen of SIZES) {
   const { width, height } = screen;
   const oneWindow = width > height && width >= 901 && height >= 600;
-  // Decisions 32 and 35: from 701 to 900 wide, and up to 1000 wide on windows at least as tall as
-  // wide (a half-screen window), the panel goes under the text; wider, it sits beside it.
-  const stacked = width > 700 && (width <= 900 || (width <= 1000 && height >= width));
+  // Decisions 32, 35 and 57: from 701 to 900 wide, and up to 1279 wide on windows at least as tall
+  // as wide (half a screen, an upright monitor), the panel goes under the text; wider, beside it.
+  const stacked = width > 700 && (width <= 900 || (width <= 1279 && height >= width));
   const rules = [
     oneWindow ? "fits one window" : null,
     "does not scroll sideways",

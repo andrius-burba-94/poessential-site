@@ -58,6 +58,7 @@ export function addPolicy(page: string): string {
     "style-src 'self'",
     "img-src 'self'",
     "font-src 'self'",
+    "media-src 'self'",
     // The router fetches page data from the site itself.
     "connect-src 'self'",
     "base-uri 'none'",

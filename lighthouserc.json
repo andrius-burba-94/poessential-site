@@ -34,7 +34,7 @@
             "resource-summary:font:size": ["error", { "maxNumericValue": 56320 }],
             "resource-summary:image:size": ["error", { "maxNumericValue": 204800 }],
             "resource-summary:total:size": ["error", { "maxNumericValue": 409600 }],
-            "resource-summary:total:count": ["error", { "maxNumericValue": 16 }]
+            "resource-summary:total:count": ["error", { "maxNumericValue": 20 }]
           }
         },
         {

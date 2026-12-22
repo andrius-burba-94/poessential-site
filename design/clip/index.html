@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>One hotkey</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Archivo";
+        src: url("assets/fonts/archivo-variable-latin.woff2") format("woff2");
+        font-weight: 400 800;
+        font-stretch: 100% 125%;
+      }
+      :root {
+        --ground: #0a0b0d;
+        --ink: #f4f5f6;
+        --gold: #f2c46a;
+        --cell-fill: #14161a;
+        --line: #2a2d33;
+        --cell: 144px;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: "Archivo";
+        font-stretch: 125%;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      /* Ground: one warm light, and just enough noise that it doesn't band. */
+      #light {
+        position: absolute;
+        left: -500px;
+        top: -350px;
+        width: 1000px;
+        height: 700px;
+        background: radial-gradient(
+          rgba(242, 170, 76, 0.26),
+          rgba(242, 170, 76, 0.06) 55%,
+          transparent 72%
+        );
+      }
+      #noise {
+        position: absolute;
+        inset: 0;
+        background: url("assets/noise.png");
+      }
+
+      /* The camera's view. --m is where the picture ends and the caption's plain ground starts. */
+      #view {
+        --t0: -60px;
+        --t1: -30px;
+        --m: 1200px;
+        position: absolute;
+        inset: 0;
+        -webkit-mask-image: linear-gradient(
+          to bottom,
+          transparent var(--t0),
+          #000 var(--t1),
+          #000 var(--m),
+          transparent calc(var(--m) + 34px)
+        );
+        mask-image: linear-gradient(
+          to bottom,
+          transparent var(--t0),
+          #000 var(--t1),
+          #000 var(--m),
+          transparent calc(var(--m) + 34px)
+        );
+      }
+      #world {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        transform-origin: 0 0;
+      }
+
+      /* A plain stand-in bag: 12 x 5 cells. */
+      #bag,
+      #targets {
+        position: absolute;
+        left: 96px;
+        top: 48px;
+        width: calc(var(--cell) * 12);
+        height: calc(var(--cell) * 5);
+      }
+      /* #14161a cells once they sit on the ground, but the light shows through them. */
+      #cells {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1728px;
+        height: 720px;
+        overflow: visible;
+      }
+      #cells rect {
+        fill: rgba(255, 255, 255, 0.042);
+        stroke: var(--line);
+        stroke-width: 1.5px;
+      }
+      #cells .taken {
+        fill: rgba(255, 255, 255, 0.066);
+      }
+      .slot {
+        position: absolute;
+        left: calc(var(--c) * var(--cell));
+        top: calc(var(--r) * var(--cell));
+        width: calc(var(--w) * var(--cell));
+        height: calc(var(--h) * var(--cell));
+      }
+      .slot img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .lit {
+        position: absolute;
+        inset: -1.5px;
+        background: #282b31;
+        border: 3px solid var(--gold);
+        opacity: 0;
+      }
+
+      /* The app's own panels, untouched pictures. */
+      .panel {
+        position: absolute;
+        width: 979.2px;
+      }
+      .pop {
+        position: relative;
+        opacity: 0;
+      }
+      #keep-pop {
+        height: 1447.72px;
+      }
+      #skip-pop {
+        height: 1298.12px;
+      }
+      /* The picture keeps its own size in pixels and is scaled as a whole, so the 1:1 shots are exact. */
+      .fit {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1440px;
+        transform: scale(0.68);
+        transform-origin: 0 0;
+      }
+      .shot {
+        background: var(--ground);
+      }
+      .shot img {
+        display: block;
+        width: 1440px;
+        height: auto;
+      }
+      .shade {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: 0 27px 54px rgba(0, 0, 0, 0.6);
+      }
+      .shade.full {
+        height: 100%;
+      }
+      .shade.top {
+        height: 548.76px;
+        opacity: 0;
+      }
+
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1px;
+        height: 1px;
+      }
+      #cursor svg {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 44px;
+        height: 68px;
+        overflow: visible;
+        filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55));
+      }
+
+      /* Captions: one band, one baseline, plain ground. */
+      .cap {
+        position: absolute;
+        left: 96px;
+        top: 882px;
+        height: 110px;
+        line-height: 110px;
+        font-size: 96px;
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+      }
+      .cap .w {
+        display: inline-block;
+        clip-path: inset(-0.05em -0.12em -0.06em -0.06em);
+      }
+      .cap .i {
+        display: inline-block;
+      }
+      .cap em {
+        font-style: normal;
+        color: var(--gold);
+      }
+      #cap-end {
+        left: 65px;
+        top: 750px;
+        height: 160px;
+        line-height: 160px;
+        font-size: 122px;
+      }
+
+      /* Keycaps */
+      #keys {
+        position: absolute;
+        left: 478px;
+        top: 850px;
+        height: 194px;
+        width: 700px;
+      }
+      .key {
+        position: absolute;
+        top: 0;
+        height: 194px;
+      }
+      #key-ctrl {
+        left: 0;
+        width: 312px;
+      }
+      #key-d {
+        left: 398px;
+        width: 206px;
+      }
+      #plus {
+        position: absolute;
+        left: 312px;
+        width: 86px;
+        top: 0;
+        height: 168px;
+        line-height: 168px;
+        text-align: center;
+        font-size: 64px;
+        color: #8b9099;
+      }
+      .well {
+        position: absolute;
+        left: -4px;
+        right: -4px;
+        top: 24px;
+        bottom: -6px;
+        border-radius: 30px;
+        background: #050607;
+      }
+      .cap3d {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 180px;
+        border-radius: 26px;
+        background: linear-gradient(#24272d, #101216);
+        border: 2px solid #50545c;
+        box-shadow: 0 12px 0 #0c0d10, 0 13px 0 1px #3a3e45;
+      }
+      .face {
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        top: 8px;
+        bottom: 24px;
+        border-radius: 18px;
+        background: linear-gradient(#2b2f36, #1c1f24);
+        border-top: 2px solid #5d626b;
+        text-align: center;
+        line-height: 146px;
+        font-size: 84px;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+      .on {
+        position: absolute;
+        inset: 0;
+        border-radius: 26px;
+        border: 4px solid var(--gold);
+        opacity: 0;
+      }
+      .on b {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        top: 6px;
+        bottom: 20px;
+        text-align: center;
+        line-height: 146px;
+        font-weight: 800;
+        font-size: 84px;
+        letter-spacing: -0.02em;
+        color: var(--gold);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="15"
+      data-fps="30"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="light" data-layout-ignore></div>
+      <div id="noise" data-layout-ignore></div>
+
+      <div id="view" data-layout-allow-overflow>
+        <div id="world">
+          <div id="bag">
+            <svg id="cells" viewBox="0 0 1728 720" aria-hidden="true">
+              <rect x="288" y="0" width="144" height="144" />
+              <rect x="432" y="0" width="144" height="144" />
+              <rect x="576" y="0" width="144" height="144" />
+              <rect x="1296" y="0" width="144" height="144" />
+              <rect x="1584" y="0" width="144" height="144" />
+              <rect x="288" y="144" width="144" height="144" />
+              <rect x="576" y="144" width="144" height="144" />
+              <rect x="1296" y="144" width="144" height="144" />
+              <rect x="1440" y="144" width="144" height="144" />
+              <rect x="1584" y="144" width="144" height="144" />
+              <rect x="288" y="288" width="144" height="144" />
+              <rect x="432" y="288" width="144" height="144" />
+              <rect x="576" y="288" width="144" height="144" />
+              <rect x="1296" y="288" width="144" height="144" />
+              <rect x="1584" y="288" width="144" height="144" />
+              <rect x="0" y="432" width="144" height="144" />
+              <rect x="144" y="432" width="144" height="144" />
+              <rect x="288" y="432" width="144" height="144" />
+              <rect x="432" y="432" width="144" height="144" />
+              <rect x="576" y="432" width="144" height="144" />
+              <rect x="1296" y="432" width="144" height="144" />
+              <rect x="1584" y="432" width="144" height="144" />
+              <rect x="144" y="576" width="144" height="144" />
+              <rect x="288" y="576" width="144" height="144" />
+              <rect x="432" y="576" width="144" height="144" />
+              <rect x="576" y="576" width="144" height="144" />
+              <rect x="1008" y="576" width="144" height="144" />
+              <rect x="1296" y="576" width="144" height="144" />
+              <rect x="1440" y="576" width="144" height="144" />
+              <rect x="1584" y="576" width="144" height="144" />
+              <rect class="taken" x="0" y="0" width="288" height="144" />
+              <rect class="taken" x="0" y="576" width="144" height="144" />
+              <rect class="taken" x="720" y="0" width="288" height="432" />
+              <rect class="taken" x="1008" y="0" width="288" height="576" />
+              <rect class="taken" x="720" y="432" width="288" height="288" />
+              <rect class="taken" x="1152" y="576" width="144" height="144" />
+              <rect class="taken" x="1440" y="0" width="144" height="144" />
+              <rect class="taken" x="1440" y="288" width="144" height="288" />
+              <rect class="taken" x="0" y="144" width="288" height="288" />
+              <rect class="taken" x="432" y="144" width="144" height="144" />
+            </svg>
+            <div class="slot" style="--c: 0; --r: 0; --w: 2; --h: 1"><img src="assets/items/belt.png" alt="" /></div>
+            <div class="slot" style="--c: 0; --r: 4; --w: 1; --h: 1"><img src="assets/items/jewel.png" alt="" /></div>
+            <div class="slot" style="--c: 5; --r: 0; --w: 2; --h: 3"><img src="assets/items/body.png" alt="" /></div>
+            <div class="slot" style="--c: 7; --r: 0; --w: 2; --h: 4"><img src="assets/items/bow.png" alt="" /></div>
+            <div class="slot" style="--c: 5; --r: 3; --w: 2; --h: 2"><img src="assets/items/helmet.png" alt="" /></div>
+            <div class="slot" style="--c: 8; --r: 4; --w: 1; --h: 1"><img src="assets/items/prismatic.png" alt="" /></div>
+            <div class="slot" style="--c: 10; --r: 0; --w: 1; --h: 1"><img src="assets/items/ring.png" alt="" /></div>
+            <div class="slot" style="--c: 10; --r: 2; --w: 1; --h: 2"><img src="assets/items/flask.png" alt="" /></div>
+          </div>
+          <div id="targets">
+            <div id="slot-gloves" class="slot" style="--c: 0; --r: 1; --w: 2; --h: 2">
+              <div class="lit" id="lit-gloves"></div>
+              <img src="assets/items/gloves.png" alt="" />
+            </div>
+            <div id="slot-amulet" class="slot" style="--c: 3; --r: 1; --w: 1; --h: 1">
+              <div class="lit" id="lit-amulet"></div>
+              <img src="assets/items/amulet.png" alt="" />
+            </div>
+          </div>
+
+          <div id="keep" class="panel" style="left: 708px; top: 32px">
+            <div class="pop" id="keep-pop">
+              <div class="shade full" id="keep-shade"></div>
+              <div class="shade top" id="keep-shade-top"></div>
+              <div class="fit"><div class="shot" id="keep-shot"><img src="assets/panels/keep.png" alt="The app's Keep panel" /></div></div>
+            </div>
+          </div>
+          <div id="skip" class="panel" style="left: 420px; top: 32px">
+            <div class="pop" id="skip-pop">
+              <div class="shade full" id="skip-shade"></div>
+              <div class="shade top" id="skip-shade-top"></div>
+              <div class="fit"><div class="shot" id="skip-shot"><img src="assets/panels/skip.png" alt="The app's Skip panel" /></div></div>
+            </div>
+          </div>
+
+          <div id="cursor">
+            <svg viewBox="0 0 44 68" aria-hidden="true">
+              <path
+                d="M0 0 L0 54.5 L12.6 42.8 L21.6 63.6 L31 59.6 L22 39 L39.4 38 Z"
+                fill="#ffffff"
+                stroke="#101114"
+                stroke-width="4"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div id="keys" data-layout-allow-overlap>
+        <div class="key" id="key-ctrl">
+          <div class="well"></div>
+          <div class="cap3d" id="cap-ctrl">
+            <div class="face">Ctrl</div>
+            <div class="on" id="on-ctrl"><b>Ctrl</b></div>
+          </div>
+        </div>
+        <div id="plus">+</div>
+        <div class="key" id="key-d">
+          <div class="well"></div>
+          <div class="cap3d" id="cap-d">
+            <div class="face">D</div>
+            <div class="on" id="on-d"><b>D</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cap-hover" class="cap clip" data-start="0" data-duration="1.8" data-track-index="1">
+        <span class="w"><span class="i"><em>Hover</em></span></span> <span class="w"><span class="i">an</span></span>
+        <span class="w"><span class="i">item.</span></span>
+      </div>
+      <div id="cap-press" class="cap clip" data-start="1.8" data-duration="1.2" data-track-index="1">
+        <span class="w"><span class="i">Press</span></span>
+      </div>
+      <div id="cap-why" class="cap clip" data-start="3.9" data-duration="2.4" data-track-index="1">
+        <span class="w"><span class="i">Your</span></span> <span class="w"><span class="i">answer,</span></span>
+        <span class="w"><span class="i">and</span></span> <span class="w"><span class="i"><em>why.</em></span></span>
+      </div>
+      <div id="cap-guide" class="cap clip" data-start="6.3" data-duration="2.4" data-track-index="1">
+        <span class="w"><span class="i">Checked</span></span> <span class="w"><span class="i">against</span></span>
+        <span class="w"><span class="i">your</span></span> <span class="w"><span class="i"><em>guide.</em></span></span>
+      </div>
+      <div id="cap-skip" class="cap clip" data-start="10.4" data-duration="2.3" data-track-index="1">
+        <span class="w"><span class="i">Not</span></span> <span class="w"><span class="i">worth</span></span>
+        <span class="w"><span class="i">it?</span></span> <span class="w"><span class="i">It</span></span>
+        <span class="w"><span class="i"><em>says</em></span></span> <span class="w"><span class="i">so.</span></span>
+      </div>
+      <div id="cap-end" class="cap clip" data-start="12.8" data-duration="2.2" data-track-index="1">
+        <span class="w"><span class="i">One</span></span> <span class="w"><span class="i">hotkey.</span></span>
+        <span class="w"><span class="i">One</span></span> <span class="w"><span class="i"><em>answer.</em></span></span>
+      </div>
+    </div>
+
+    <script>
+      gsap.config({ force3D: false });
+      const tl = gsap.timeline({ paused: true });
+      const f = (n) => n / 30; // everything below is counted in frames
+
+      // ---- helpers -------------------------------------------------------
+      const capIn = (id, at) =>
+        tl.fromTo(
+          id + " .i",
+          { yPercent: 105 },
+          { yPercent: 0, duration: f(12), ease: "expo.out", stagger: f(1.5) },
+          f(at),
+        );
+      const capOut = (id, at) =>
+        tl.to(id + " .i", { yPercent: -105, duration: f(8), ease: "power2.in" }, f(at));
+      const camera = (at, len, z, x, y) =>
+        tl.to("#world", { scale: z, x, y, duration: f(len), ease: "power3.inOut" }, f(at));
+      const band = (at, len, v) =>
+        tl.to("#view", { ...v, duration: f(len), ease: "power3.inOut" }, f(at));
+      const light = (at, len, x, y, s = 1) =>
+        tl.to("#light", { x, y, scale: s, duration: f(len), ease: "power3.inOut" }, f(at));
+      const wipe = (right) => `inset(-90px ${right} -160px -90px)`;
+      const open = (id, at) => {
+        tl.set(id, { opacity: 1 }, f(at));
+        tl.fromTo(
+          id,
+          { scale: 0.9, clipPath: wipe("86%") },
+          { scale: 1, clipPath: wipe("-10%"), duration: f(14), ease: "expo.out", immediateRender: false },
+          f(at),
+        );
+      };
+      const close = (id, at) => {
+        tl.to(id, { scale: 0.9, clipPath: wipe("100%"), duration: f(8), ease: "power2.in" }, f(at));
+        tl.set(id, { opacity: 0 }, f(at + 8));
+      };
+      const press = (cap, on, at) => {
+        tl.to(cap, { y: 12, duration: f(2), ease: "power2.out" }, f(at - 2));
+        tl.to(
+          cap,
+          { boxShadow: "0 2px 0 #0c0d10, 0 3px 0 1px #3a3e45", duration: f(2), ease: "power2.out" },
+          f(at - 2),
+        );
+        tl.to(on, { opacity: 1, duration: f(1), ease: "none" }, f(at - 1));
+      };
+      const release = (cap, on, at) => {
+        tl.set(cap, { y: 0, boxShadow: "0 12px 0 #0c0d10, 0 13px 0 1px #3a3e45" }, f(at));
+        tl.set(on, { opacity: 0 }, f(at));
+      };
+
+      // ---- starting state --------------------------------------------------
+      const Z1 = 1 / 0.68; // the Keep panel at exactly its own 1440 px
+      const K = { x: 361 - 708 * Z1, y: 22 - 32 * Z1 };
+      const Z2 = 1.326;
+      const S = { x: 96 - 96 * Z2, y: 62 - 32 * Z2 };
+      const POP_Y = { keep: 232, skip: 304 }; // height of the hovered item, seen from the panel
+
+      gsap.set("#world", { x: 0, y: 0, scale: 1 });
+      gsap.set("#light", { x: 640, y: 330 });
+      gsap.set("#keep-pop", { transformOrigin: `-36px ${POP_Y.keep}px` });
+      gsap.set("#skip-pop", { transformOrigin: `-36px ${POP_Y.skip}px` });
+      gsap.set("#cursor", { x: 1886, y: 742 });
+      gsap.set("#keys", { y: 300 });
+
+      // ---- 1. Hover an item (0-52) -------------------------------------------
+      tl.to("#cursor", { x: 634, duration: f(36), ease: "power2.out" }, 0);
+      tl.to("#cursor", { y: 300, duration: f(36), ease: "sine.inOut" }, 0);
+      tl.to("#lit-amulet", { opacity: 1, duration: f(3), ease: "none" }, f(28));
+      capOut("#cap-hover", 46);
+
+      // ---- 2. Press Ctrl+D (53-80) ---------------------------------------------
+      capIn("#cap-press", 54);
+      tl.to("#keys", { y: 0, duration: f(13), ease: "expo.out" }, f(54));
+      press("#cap-ctrl", "#on-ctrl", 73);
+      press("#cap-d", "#on-d", 76);
+
+      // ---- 3. The panel opens (77-105) ---------------------------------------------
+      open("#keep-pop", 78);
+      tl.to("#plus", { opacity: 0, duration: f(2), ease: "none" }, f(77));
+      tl.to("#keys", { y: 300, duration: f(7), ease: "power2.in" }, f(79));
+      capOut("#cap-press", 78);
+      tl.set("#plus", { opacity: 1 }, f(95));
+      release("#cap-ctrl", "#on-ctrl", 95);
+      release("#cap-d", "#on-d", 95);
+
+      // ---- 4. Push to the answer (106-185) ------------------------------------------
+      camera(106, 26, Z1, K.x, K.y);
+      band(106, 26, { "--m": "832px" });
+      light(106, 26, 420, 460, 1.3);
+      tl.to("#bag", { opacity: 0.3, duration: f(26), ease: "power2.inOut" }, f(106));
+      capIn("#cap-why", 120);
+      capOut("#cap-why", 181);
+
+      // ---- 5. Down to the guide's list (186-250) --------------------------------------
+      camera(186, 24, Z1, K.x, K.y - 694);
+      band(186, 24, { "--t0": "14px", "--t1": "40px" });
+      light(186, 24, 420, 560, 1.3);
+      capIn("#cap-guide", 194);
+      capOut("#cap-guide", 249);
+
+      // ---- 6. Back, and the next item (251-300) ------------------------------------------
+      camera(250, 23, 1, 0, 0);
+      band(250, 23, { "--m": "1200px", "--t0": "-60px", "--t1": "-30px" });
+      light(250, 23, 420, 340);
+      tl.to("#bag", { opacity: 1, duration: f(23), ease: "power2.inOut" }, f(250));
+      close("#keep-pop", 264);
+      tl.to("#cursor", { x: 300, duration: f(13), ease: "power3.inOut" }, f(269));
+      tl.to("#cursor", { y: 380, duration: f(13), ease: "power2.inOut" }, f(269));
+      tl.to("#lit-amulet", { opacity: 0, duration: f(2), ease: "none" }, f(273));
+      tl.to("#lit-gloves", { opacity: 1, duration: f(3), ease: "none" }, f(277));
+      tl.to("#keys", { y: 0, duration: f(9), ease: "expo.out" }, f(272));
+      press("#cap-ctrl", "#on-ctrl", 282);
+      press("#cap-d", "#on-d", 284);
+      open("#skip-pop", 286);
+      tl.to("#plus", { opacity: 0, duration: f(2), ease: "none" }, f(285));
+      tl.to("#keys", { y: 300, duration: f(6), ease: "power2.in" }, f(286));
+
+      // ---- 7. Push to Skip (301-375) --------------------------------------------------------
+      camera(302, 25, Z2, S.x, S.y);
+      band(302, 25, { "--m": "793px" });
+      light(302, 25, 460, 460, 1.3);
+      tl.to("#bag", { opacity: 0.3, duration: f(25), ease: "power2.inOut" }, f(302));
+      capIn("#cap-skip", 314);
+      capOut("#cap-skip", 372);
+
+      // ---- 8. One hotkey. One answer. (376-450) --------------------------------------------------
+      const FS = 868 / 979.2;
+      const cut = (px) => `inset(0px 0px ${px}px 0px)`;
+      const KEEP_H = 2129; // the pictures' own pixels; the first divider ends at 807
+      const SKIP_H = 1909;
+      const TOP_H = 807;
+      gsap.set(["#keep", "#skip"], { transformOrigin: "0 0" });
+      tl.set("#keep-pop", { opacity: 1, scale: 1, clipPath: wipe("-10%") }, f(376));
+      tl.set("#keep-shot", { clipPath: cut(KEEP_H - TOP_H) }, f(376));
+      tl.set("#keep-shade", { opacity: 0 }, f(376));
+      tl.set("#keep-shade-top", { opacity: 1 }, f(376));
+      tl.set("#keep", { x: -870 - 708, y: 180 - 32, scale: FS }, f(376));
+      tl.fromTo(
+        "#skip-shot",
+        { clipPath: cut(SKIP_H - TOP_H - 41) },
+        { clipPath: cut(SKIP_H - TOP_H), duration: f(10), ease: "power2.inOut", immediateRender: false },
+        f(376),
+      );
+      tl.set("#skip-shade", { opacity: 0 }, f(376));
+      tl.set("#skip-shade-top", { opacity: 1 }, f(376));
+      camera(376, 25, 1, 0, 0);
+      tl.to("#skip", { x: 980 - 420, y: 180 - 32, scale: FS, duration: f(25), ease: "power3.inOut" }, f(376));
+      tl.to("#keep", { x: 72 - 708, duration: f(25), ease: "power3.inOut" }, f(376));
+      band(376, 25, { "--m": "1200px" });
+      light(376, 25, 960, 560, 1.5);
+      tl.to("#cursor", { opacity: 0, duration: f(5), ease: "none" }, f(376));
+      tl.to("#bag", { opacity: 0, duration: f(6), ease: "none" }, f(376));
+      tl.set("#slot-amulet", { opacity: 0 }, f(376)); // it lies under the Skip panel here
+      tl.to("#targets", { opacity: 0, duration: f(9), ease: "power1.inOut" }, f(382));
+      capIn("#cap-end", 386);
+
+      tl.set({}, {}, 15);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

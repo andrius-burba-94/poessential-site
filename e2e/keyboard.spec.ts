@@ -1,5 +1,5 @@
 import { OUTSIDE, expectGoldRing, focused, markStops } from "./focus";
-import { DESKTOP, PAGES, PHONE, expect, settle, sizeName, test } from "./support";
+import { DESKTOP, PAGES, PHONE, expect, foldOut, settle, sizeName, test } from "./support";
 
 for (const { name, path } of PAGES) {
   for (const screen of [DESKTOP, PHONE]) {
@@ -62,11 +62,34 @@ for (const { name, path } of PAGES) {
   }
 }
 
-test('on the Download page the fold-out opens with Enter, Tab then follows the visual order through both Copy buttons, and Copy says "copied" politely', async ({
+// Decision 56: the top bar stays in view on Features, so what takes focus must not end up behind it.
+test("on the Features page nothing that takes focus hides behind the bar that stays in view, forwards or backwards", async ({
   pageAt,
   browserName,
 }) => {
-  const page = await pageAt(DESKTOP);
+  test.skip(browserName === "webkit" && !process.env.CI, "Tab skips links in WebKit on Windows");
+  for (const screen of [{ width: 1024, height: 640 }, { width: 1280, height: 720 }]) {
+    const page = await pageAt(screen, { reducedMotion: "reduce" });
+    await page.goto("/features/");
+    await settle(page);
+    const { visualOrder } = await page.evaluate(markStops);
+    for (const key of ["Tab", "Shift+Tab"]) {
+      for (let i = 0; i < visualOrder.length; i++) {
+        await page.keyboard.press(key);
+        const stop = await focused(page);
+        if (stop.ring) expect.soft(stop.ring.inView, `${key} at ${sizeName(screen)}: "${stop.label.slice(0, 40)}"`).toBe(true);
+      }
+      await page.keyboard.press(key); // out of the page, so the way back starts at its end
+    }
+  }
+});
+
+test('on the Download page "Check the file" opens with Enter, Tab then follows the visual order through both Copy buttons, and Copy says "copied" politely', async ({
+  pageAt,
+  browserName,
+}) => {
+  // Without motion: the order on screen is read right after the fold-out opens.
+  const page = await pageAt(DESKTOP, { reducedMotion: "reduce" });
   // Chromium needs leave to write to the clipboard; Firefox and WebKit allow it on a key press.
   if (browserName === "chromium") {
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -82,7 +105,8 @@ test('on the Download page the fold-out opens with Enter, Tab then follows the v
   }
   expect(label, "Tab reaches the fold-out").toMatch(/^Check the file/);
   await page.keyboard.press("Enter");
-  await expect(page.locator("details"), "Enter opens the fold-out").toHaveAttribute("open");
+  const check = foldOut(page, "check-file");
+  await expect(check, "Enter opens the fold-out").toHaveAttribute("open");
 
   // With it open, Tab goes on through the stops that follow it on screen.
   const { visualOrder } = await page.evaluate(markStops);
@@ -109,13 +133,13 @@ test('on the Download page the fold-out opens with Enter, Tab then follows the v
   for (let i = 0; i < expected.length - 1; i++) await page.keyboard.press("Shift+Tab");
   expect((await focused(page)).label).toBe("Copy Windows checksum");
   await page.keyboard.press("Enter");
-  const status = page.locator("details [role='status']").first();
+  const status = check.getByRole("status").first();
   await expect(status).toHaveText("Windows checksum copied");
   // role=status is polite unless aria-live says otherwise.
   expect(await status.getAttribute("aria-live"), "no aria-live overriding polite").toBeNull();
   // The checksums as shown: Windows first, then Linux (download.spec.ts ties them to the release).
-  const [windowsHash, linuxHash] = await page
-    .locator("details code")
+  const [windowsHash, linuxHash] = await check
+    .locator("code")
     .evaluateAll((codes) =>
       codes.map((c) => c.textContent ?? "").filter((t) => /^[0-9a-f]{64}$/i.test(t)),
     );
@@ -126,6 +150,6 @@ test('on the Download page the fold-out opens with Enter, Tab then follows the v
   await page.keyboard.press("Tab");
   expect((await focused(page)).label).toBe("Copy Linux checksum");
   await page.keyboard.press("Enter");
-  await expect(page.locator("details [role='status']").nth(1)).toHaveText("Linux checksum copied");
+  await expect(check.getByRole("status").nth(1)).toHaveText("Linux checksum copied");
   if (browserName === "chromium") expect(await clipboard(), "Linux Copy").toBe(linuxHash);
 });

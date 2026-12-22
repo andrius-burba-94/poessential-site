@@ -1,0 +1,69 @@
+name: watch
+
+# Checks the live site every hour (scripts/watch-site.ts): it answers, its certificate has two weeks
+# left, its downloads and checksums are GitHub's, its addresses are the known ones, every page,
+# script and style is the one last deployed, and it is no more than a day behind the app. When a
+# check fails, GitHub emails whoever last changed the schedule below. GitHub may delay a scheduled
+# run, and switches the schedule off after 60 days without activity in this repository; it sends an
+# email first.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: watch
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  watch:
+    name: watch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # To read the files of the last deploy.
+      actions: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Get the files of the last deploy
+        # Not while a deploy is running: the live files are then changing.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ "$(gh run list --workflow deploy.yml --status in_progress --json databaseId --jq length)" != 0 ]; then
+            echo "A deploy is running, so this run does not compare the files."
+            exit 0
+          fi
+          read -r run day < <(gh run list --workflow deploy.yml --status success --limit 1 --json databaseId,createdAt --jq '.[0] | "\(.databaseId) \(.createdAt)"')
+          if ! gh run download "$run" --name deploy-site --dir deployed; then
+            echo "::warning::This run could not get the files of the last deploy, so it does not compare them."
+            # GitHub keeps them for 90 days.
+            if [ "$(date -d "$day + 90 days" +%s)" -lt "$(date +%s)" ]; then
+              echo "::error::The files of the last deploy are no longer kept. Run the deploy workflow."
+              exit 1
+            fi
+          fi
+
+      - name: Check the live site
+        if: ${{ !cancelled() }}
+        # Installs nothing: the check uses no npm packages.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/watch-site.ts https://poessential.com --deployed deployed

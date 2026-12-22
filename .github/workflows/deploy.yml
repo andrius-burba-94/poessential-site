@@ -31,7 +31,7 @@ jobs:
     permissions:
       contents: read
     outputs:
-      files: ${{ steps.count.outputs.files }}
+      site: ${{ steps.fingerprint.outputs.site }}
     env:
       NEXT_TELEMETRY_DISABLED: 1
     steps:
@@ -75,23 +75,78 @@ jobs:
         # The build plus the security policy in each page; never "next build" alone.
         run: npm run build:site
 
-      - name: Count the files
-        id: count
-        run: echo "files=$(find out -type f | wc -l)" >> "$GITHUB_OUTPUT"
+      - name: Take the site's fingerprint
+        # One SHA-256 over every file's name and SHA-256. The next two jobs must find the same one.
+        id: fingerprint
+        run: |
+          cd out
+          sum=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          echo "site=${sum%% *}" >> "$GITHUB_OUTPUT"
 
       - name: Hand the built site to the deploy job
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: deploy-site
           path: out/
+          # For .well-known/security.txt.
+          include-hidden-files: true
           if-no-files-found: error
-          retention-days: 3
+          # The hourly watch compares the live site with these files. 90 days is GitHub's longest.
+          retention-days: 90
+
+  # A second look at the built site before anything is copied, without npm packages, so a hijacked
+  # one can't change the check itself (lib/site-watch.ts says what it can and can't see). It uses
+  # main's own script, so an earlier commit being rolled back to is checked as well.
+  downloads:
+    name: downloads
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      site: ${{ steps.fingerprint.outputs.site }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Get the site this run built
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: deploy-site
+          path: site
+
+      - name: Take its fingerprint again
+        id: fingerprint
+        env:
+          EXPECTED: ${{ needs.build.outputs.site }}
+        run: |
+          cd site
+          sum=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          if [ "${sum%% *}" != "$EXPECTED" ]; then
+            echo "::error::These are not the files the build made. Nothing was deployed."
+            exit 1
+          fi
+          echo "site=${sum%% *}" >> "$GITHUB_OUTPUT"
+
+      - name: Check its addresses, downloads and checksums
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/watch-site.ts site
 
   # Holds the key, so it installs nothing and runs no code from the repository or its packages.
   # The "production" environment gives its secrets only to runs on main.
   deploy:
     name: deploy
-    needs: build
+    needs: [build, downloads]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -104,14 +159,15 @@ jobs:
           name: deploy-site
           path: site
 
-      - name: Refuse an incomplete site
+      - name: Refuse anything but the checked site
         # The copy deletes whatever is not in this folder, so a partial one would damage the site.
         env:
-          EXPECTED: ${{ needs.build.outputs.files }}
+          EXPECTED: ${{ needs.downloads.outputs.site }}
         run: |
-          found=$(find site -type f | wc -l)
-          if [ "$found" != "$EXPECTED" ] || [ ! -s site/index.html ]; then
-            echo "::error::Expected $EXPECTED files with a home page, found $found. Nothing was deployed."
+          cd site
+          sum=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          if [ -z "$EXPECTED" ] || [ "${sum%% *}" != "$EXPECTED" ] || [ ! -s index.html ]; then
+            echo "::error::These are not the files that were checked. Nothing was deployed."
             exit 1
           fi
 

@@ -40,13 +40,14 @@ own PRODUCT.md), which the owner said is what the application actually does:
 
 - One line: "Helps you follow your build guide while you play."
 - Longer: "Helps you follow a build guide in Path of Exile 1 and 2, with the numbers from Path of
-  Building. Check any item with one key, compare your passive tree with the guide's, see why your
+  Building. Check any item with one hotkey, compare your passive tree with the guide's, see why your
   character is weaker than the guide and what a patch changed for your build, and get a loot filter
   for it. Windows and Linux."
-- Its core is "keep or skip?" for any item in one key press (Keep, Craft, Maybe or Skip). Around
+- Its core is "keep or skip?" for any item with one hotkey (Keep, Craft, Maybe or Skip). Around
   that sit the planning tools: item targets with trade search, the passive tree, the guide gap,
   patch impact and the loot filter.
-- It follows GGG's third-party rules: one action per key press, no memory reading.
+- One item copy (Ctrl+C) per key press, and no memory reading. The site says so and links to Grinding
+  Gear Games' rules for tools, but never says that the app follows them (decision 62).
 
 The website never introduces it as "an item checker". The website's own position: it says only
 what the repository can back up.
@@ -57,8 +58,7 @@ what the repository can back up.
   later at their PC.
 - The app ships very often (64 releases, 8 on 20 December 2026), so version, date and checksum are
   read from the GitHub Release at build time and never typed by hand.
-- Hosting is the owner's own server, shared with other websites; statistics come from server logs
-  only.
+- Hosting is the owner's own server; statistics come from server logs only.
 
 ## Capabilities and Constraints
 
@@ -72,7 +72,7 @@ what the repository can back up.
   plainly and says "isn't code-signed", never "yet" (decision 9).
 - No tracking script, no cookies, no newsletter, no accounts in Phase 1.
 - Contact is mainly through GitHub (issues, private security reports), plus one email address for
-  everything else. The address is not yet decided.
+  everything else, contact@poessential.com (decision 43).
 - Later, not built or designed now and not to be promised on the site: a Maxroll-style build-guide planner,
   public sign-up with approved authors, statistics.
 - Targets: Lighthouse 95+ in every category on the mobile test, WCAG AA, keyboard navigation,
@@ -95,14 +95,13 @@ what the repository can back up.
 
 ## Evidence on Hand
 
-- Sharp captures of the app's in-game panel at three times size, from the app's own design
-  preview: `design/assets/panel-keep.webp`, `panel-skip.webp` (sample items).
+- Sharp captures of the app's panel and windows, from the app's own design preview with sample data:
+  `public/images/`, made with `design/tools/`.
 - Real screenshots and clip frames from the app repository in `design/assets/`: `in-game.webp`,
   `home.webp`, `item-targets.webp`, `passive-tree.webp`, `filter.webp`, `gap.webp`, `patch.webp`,
   `tree.webp`, and the app icon `icon.png`.
 - Four short clips in the app repository under `docs/videos/` (filter, gap, patch, tree).
-- Latest release at the time of writing: v0.9.23, published 20 December 2026, with SHA-256 digests
-  for both files published by GitHub.
+- Every release has SHA-256 digests for both files, published by GitHub.
 - The app is MIT-licensed and open source.
 - There are no testimonials, user counts, reviews, press or awards. None may be invented.
 
@@ -110,7 +109,8 @@ what the repository can back up.
 
 1. **Say only what the repository backs.** No invented numbers, quotes or promises.
 2. **Answer the wary visitor first.** What it does, what it does not touch, why Windows warns.
-3. **The download must be verifiable.** Version, date and checksum sit next to the button.
+3. **The download must be verifiable.** Version and date sit next to the button, the checksum in the
+   optional "Check the file" (decisions 41 and 58).
 4. **Every page needs a reason to exist.** Fewer pages, less text, nothing decorative that costs
    loading time.
 

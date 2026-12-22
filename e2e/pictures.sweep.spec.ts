@@ -30,37 +30,46 @@ const SCREENS: Screen[] = [
 ];
 
 for (const screen of SCREENS) {
-  test(`at ${sizeName(screen)} each panel's file is at least as sharp as the screen`, async ({
+  test(`at ${sizeName(screen)} every picture of the tools is at least as sharp as the screen`, async ({
     pageAt,
   }) => {
     const page = await pageAt(screen, { reducedMotion: "reduce" });
     await page.goto("/");
     await settle(page);
-    const panels = await page.evaluate(async () => {
-      const shown = [...document.querySelectorAll("figure img")].filter(
-        (img) => img.getClientRects().length > 0,
-      ) as HTMLImageElement[];
-      return Promise.all(
-        shown.map(async (img) => {
-          // naturalWidth of a srcset picture is scaled by the density the browser picked, so load
-          // the chosen file on its own to read its real pixel width.
-          const file = new Image();
-          file.src = img.currentSrc;
-          await file.decode();
-          return {
-            file: img.currentSrc.split("/").pop(),
-            fileWidth: file.naturalWidth,
-            needed: img.getBoundingClientRect().width * devicePixelRatio,
-          };
-        }),
-      );
-    });
-    expect(panels.length, "panels shown").toBeGreaterThan(0);
+    const panels: { file?: string; fileWidth: number; needed: number }[] = [];
+    for (const tab of await page.getByRole("tab").all()) {
+      await tab.click();
+      const id = (await tab.getAttribute("aria-controls"))!;
+      await expect(page.locator(`#${id}`)).toHaveAttribute("data-shown");
+      panels.push(...(await page.evaluate(measure)));
+    }
+    expect(panels.length, "pictures shown").toBeGreaterThanOrEqual(5);
     for (const panel of panels) {
       expect(panel.fileWidth, `${panel.file} for ${panel.needed.toFixed(1)} screen pixels`)
         .toBeGreaterThanOrEqual(panel.needed - 0.5); // half a pixel for rounding
     }
   });
+}
+
+/** The files of the pictures on show, with the screen pixels each has to fill. */
+async function measure() {
+  const shown = [...document.querySelectorAll<HTMLImageElement>("[data-shown] img")].filter(
+    (img) => img.getClientRects().length > 0,
+  );
+  return Promise.all(
+    shown.map(async (img) => {
+      // naturalWidth of a srcset picture is scaled by the density the browser picked, so load the
+      // chosen file on its own to read its real pixel width.
+      const file = new Image();
+      file.src = img.currentSrc;
+      await file.decode();
+      return {
+        file: img.currentSrc.split("/").pop(),
+        fileWidth: file.naturalWidth,
+        needed: img.getBoundingClientRect().width * devicePixelRatio,
+      };
+    }),
+  );
 }
 
 // docs/PLAN.md section 2: pictures may weigh at most 170 KB on a computer.
