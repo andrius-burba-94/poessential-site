@@ -1,9 +1,8 @@
 # Build plan for poessential.com
 
-Status on 21 December 2026: discovery, stack choice and the home-page design are done and approved
-by the owner. Step 0 (repository and skeleton) is done: the public repository
-`andrius-burba-94/poessential-site` exists, with checks and branch protection. Nothing on the
-server has been changed.
+Status on 22 December 2026: steps 0 to 6 are done and merged, and the Home, Features and Download
+pages are all approved by the owner. Step 7 (security headers) is in review. Steps 8 and 9 have not
+started. Nothing on the server has been changed.
 
 ![Approved home page](../design/screenshots/home-2000x1170.png)
 
@@ -205,16 +204,27 @@ Done in step 6:
 - The not-found page already follows the site's design (decision 36).
 
 ### Step 7: security headers
-- After each build, compute the SHA-256 of every inline script and inline `<style>` block per page
-  and write a `<meta http-equiv="Content-Security-Policy">` as the first element after
-  `<meta charset>` in that page's `<head>`, before any script.
-- Hashes do not cover inline `style` attributes. Avoid them in our code. If the framework emits
-  some, `security-engineer` decides between allowing `'unsafe-inline'` for styles only, or another
-  route, and records why.
-- The server sends the rest as fixed headers: `Strict-Transport-Security`,
-  `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and a
-  `Content-Security-Policy` header carrying `frame-ancestors 'none'; base-uri 'self';
-  form-action 'none'` (these three do not work from a meta tag).
+- After each build, `scripts/page-policy.ts` (`lib/page-policy.ts`) computes the SHA-256 of every
+  inline script per page and writes a `<meta http-equiv="Content-Security-Policy">` as the first
+  element after `<meta charset>` in that page's `<head>`, before any script. Each page's policy:
+  `default-src 'none'; script-src 'self' <its hashes>; style-src 'self'; img-src 'self'; font-src
+  'self'; connect-src 'self'; base-uri 'self'; form-action 'none'`. `connect-src` is for the
+  router's own page-data requests.
+- `npm run build:site` is the build and this step in one command. CI runs it, `npm run build` ends
+  with it, and the deploy workflow must use one of the two, never `next build` alone.
+- It checks all pages before writing any, and stops the build when a page has an inline `<style>`,
+  a `style` or `on…` attribute, a `javascript:` link, a frame or embedded object, or markup it
+  cannot read exactly as a browser would. The built pages have none of these, so nothing needs
+  `'unsafe-inline'`. Keep it so in our code.
+- The server sends the rest as fixed headers on every response, errors included:
+  `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: strict-origin-when-cross-origin`, a `Permissions-Policy` that turns off
+  features the site never uses (not `clipboard-write`, which the Copy buttons need), and
+  `Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; form-action 'none'`.
+  `scripts/serve.mjs` sends the same headers for the browser tests, apart from
+  `Strict-Transport-Security`, which browsers ignore over plain HTTP; copy the values from there.
+- Correction: `base-uri` and `form-action` do work from a meta tag, so each page carries them too.
+  Only `frame-ancestors` needs the header.
 - This split is a recommendation, not a tested fact. `security-engineer` must confirm it in
   Chrome, Firefox and WebKit with no console violations, or propose a better one.
 - Tested on the step 1 build: per-page script hashes with `style-src 'self'` gave no violations in
@@ -236,7 +246,8 @@ Done in step 6:
 - Visit logs as the Download page promises (decision 44): full for 30 days, then addresses
   shortened (for example the last part of an IPv4 address and most of an IPv6 address zeroed) and
   kept up to a year, then deleted.
-- The deploy workflow builds the site itself from the commit it deploys. It never takes files from
+- The deploy workflow builds the site itself from the commit it deploys, with `npm run release-data`
+  and `npm run build:site` as CI does (step 7). It never takes files from
   a pull request's run (security review of step 2).
 - Compression must match what Lighthouse CI measured: nginx's default `gzip_comp_level 1` makes the
   scripts about 155 KB, over the 150 KB budget. Serve pre-compressed files (`gzip_static`, written
