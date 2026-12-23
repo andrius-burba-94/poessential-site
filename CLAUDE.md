@@ -36,8 +36,8 @@ Stop and ask at each of these. One yes covers one thing.
   read-only ones without asking. Every command that writes, installs or reloads is shown to the
   owner exactly as it will run, with what it affects, and runs only after their yes. Subagents may
   draft such commands; they never run them.
-- **Turning on automatic deploys.** Until the owner gives a standing yes for them, deploys run
-  only when triggered by hand after the owner says so.
+- **Deploying a change to the site.** Deploys run only when triggered by hand after the owner says
+  so. One kind is automatic: a new, signed version of the app on the site as it is (decision 67).
 - **DNS changes and the launch itself.**
 - **Any change to the app repository** (PoEssential).
 

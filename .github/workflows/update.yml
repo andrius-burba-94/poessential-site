@@ -1,0 +1,99 @@
+name: update
+
+# Puts a new version of the app on the site. The owner's release command starts it right after
+# publishing; the schedule is there for when it didn't, because GitHub often runs schedules hours
+# late. When the app's latest release is newer than the one on the site, it deploys the commit that is
+# live now once more, which picks up the new version (lib/site-update.ts). Changes to the site that
+# are merged but not deployed keep waiting for the owner. The deploy refuses a release the owner
+# didn't sign. When something fails, GitHub emails the owner.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      again:
+        description: Deploy the live commit again even without a new version, to try this out.
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  # One at a time; a running one is never cancelled, because it waits for its deploy.
+  group: update
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  look:
+    name: look
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # To read the deploy workflow's runs.
+      actions: read
+    outputs:
+      commit: ${{ steps.look.outputs.commit }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Look for a new version of the app
+        # Installs nothing: it uses no npm packages.
+        id: look
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AGAIN: ${{ inputs.again }}
+        run: node scripts/site-update.ts
+
+  # Holds the permission to start workflows, so it runs no code from the repository.
+  deploy:
+    name: deploy
+    needs: look
+    if: needs.look.outputs.commit != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: write
+    steps:
+      - name: Start the deploy and wait for it
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ needs.look.outputs.commit }}
+        run: |
+          newest() { gh run list --workflow deploy.yml --limit 1 --json databaseId --jq '.[0].databaseId'; }
+          before=$(newest)
+          gh workflow run deploy.yml --ref main -f commit="$COMMIT"
+          run=$before
+          for _ in {1..24}; do
+            sleep 5
+            run=$(newest)
+            [ "$run" = "$before" ] || break
+          done
+          if [ "$run" = "$before" ]; then
+            echo "::error::The deploy did not start."
+            exit 1
+          fi
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run"
+          echo "Waiting for $url"
+          # This job's own time limit ends the wait.
+          until state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '"\(.status) \(.conclusion)"') && [[ $state == completed* ]]; do
+            sleep 15
+          done
+          if [ "$state" != "completed success" ]; then
+            echo "::error::The new version of the app is not on the site: the deploy ended with \"${state#completed }\". See $url"
+            exit 1
+          fi
+          echo "The new version is on the site."

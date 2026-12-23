@@ -1,8 +1,8 @@
 # Build plan for poessential.com
 
-Status on 22 December 2026: steps 0 to 8 are done and https://poessential.com is live. The Home,
-Features and Download pages are all approved by the owner. Deploys are started by hand. Step 9
-(keeping downloads current) has not started.
+Status on 23 December 2026: steps 0 to 9 are done and https://poessential.com is live. The Home,
+Features and Download pages are all approved by the owner. A new version of the app goes on the site
+by itself (step 9); changes to the site are still deployed by hand, each after the owner's yes.
 
 ![Approved home page](../design/screenshots/home-2000x1170.png)
 
@@ -262,24 +262,26 @@ Done in step 6:
   pass, and the certificate renews in a dry run.
 
 ### Step 9: keeping downloads current
-- How the app publishes: its release workflow uploads a **draft**, and the owner signs and
-  publishes it from their own PC. So there is no release event in the app repository to hook into,
-  and the app repository needs no change.
-- A scheduled workflow in this repository asks GitHub every 30 minutes for the latest release and
-  rebuilds and deploys only when the tag differs from the one live. No token needed beyond the
-  workflow's own.
-- GitHub may delay scheduled runs, and switches them off after 60 days without repository
-  activity. The maintainer checks this monthly; a manual trigger is always there.
-- Release-triggered rebuilds run only the build, the release-data checks and the deploy, so a flaky
-  browser test cannot hold back a new download.
-- Only one deploy can wait behind a running one, so a scheduled run must not start a deploy unless the
-  tag changed, or it could push out one started by hand.
-- Until then, `.github/workflows/watch.yml` checks the live site every hour and GitHub emails the
-  owner when something is wrong, including when the site is more than a day behind the app
-  (decision 53). The deploy workflow runs the same check on the built site before it copies it.
-- **Owner gate:** this is an automatic deploy, so it needs the standing yes from `CLAUDE.md`.
-- **Done when:** publishing an app release updates the site within about an hour without anyone
-  touching it.
+- `.github/workflows/update.yml` puts a new version of the app on the site by itself (decision 67).
+  When the app's latest release is newer than the one on the live site, it starts the deploy of the
+  commit that is live now, which builds the site again with the new version, date, sizes and
+  checksums. Site changes that are merged but not deployed are not taken along.
+- **Two ways it starts.** The owner's release command (`npm run sign-release` in the app
+  repository) starts it right after publishing. The schedule, twice an hour, is there for when that
+  didn't happen: on 23 December 2026 GitHub ran an hourly schedule twice in fifteen hours.
+- **The owner's signature is the approval.** Every deploy, also one started by hand, downloads both
+  files and checks that they carry the owner's signature for that version
+  (`scripts/check-signature.ts`, `lib/release-signature.ts`). It is the signature installed apps ask
+  for; its key is only on the owner's PC. If the app ever changes its key, the public half here must
+  change too.
+- It never goes back to an older version, waits while another deploy is running, and gives up after
+  three failed deploys of a version. A failure makes GitHub email the owner; the hourly check still
+  reports a site that is more than a day behind.
+- What stays by hand: words and pictures. A new version can change what the pages say about the app.
+- GitHub switches schedules off after 60 days without repository activity, and emails first. The
+  release command keeps working.
+- To try it out: start `update` from the Actions tab with "again" ticked.
+- **Done when:** publishing an app release updates the site without anyone touching it.
 
 ### After launch
 - Statistics from the access log. The owner asked for dashboards (Grafana and Loki were named);
