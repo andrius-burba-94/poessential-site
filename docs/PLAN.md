@@ -266,7 +266,8 @@ Done in step 6:
 - `.github/workflows/update.yml` puts a new version of the app on the site by itself (decision 67).
   When the app's latest release is newer than the one on the live site, it starts the deploy of the
   commit that is live, which builds the site again with the new version, date, sizes and checksums.
-  The site says which commit that is (`/commit.txt`, written by the deploy). Changes to the site
+  The site says which commit that is (`/commit.txt`, written by the deploy; the first deploy after
+  this step was built has to be started by hand). Changes to the site
   that are merged but not deployed are not taken along.
 - **Two ways it starts.** The owner's release command (`npm run sign-release` in the app
   repository) starts it right after publishing. The schedule, twice an hour, is there for when that

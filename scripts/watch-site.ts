@@ -105,7 +105,7 @@ function certificateDaysLeft(host: string): Promise<number> {
 
 /** The live pages, scripts and styles that differ from the deployed files. */
 async function changedFiles(folder: string): Promise<string[]> {
-  const files = filesIn(folder).filter((f) => /\.(?:html|js|css)$/.test(f));
+  const files = filesIn(folder).filter((f) => /\.(?:html|js|css)$/.test(f) || f === "commit.txt");
   const changed: string[] = [];
   for (const file of files) {
     if (!(await read(target + addressOf(file))).equals(readFileSync(join(folder, file)))) {

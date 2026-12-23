@@ -47,7 +47,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
-          if [ "$(gh run list --workflow deploy.yml --limit 20 --json status --jq '[.[] | select(.status != "completed")] | length')" != 0 ]; then
+          # On a line of its own, so that a failed question stops this step.
+          active=$(gh run list --workflow deploy.yml --limit 20 --json status --jq '[.[] | select(.status != "completed")] | length')
+          if [ "$active" != 0 ]; then
             echo "A deploy is running or waiting, so this run does not compare the files."
             exit 0
           fi

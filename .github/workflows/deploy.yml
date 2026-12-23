@@ -19,9 +19,10 @@ on:
 permissions: {}
 
 concurrency:
-  # One deploy at a time; a running one is never cancelled.
+  # One deploy at a time. A running one is never cancelled, and all that wait get their turn.
   group: deploy
   cancel-in-progress: false
+  queue: max
 
 defaults:
   run:

@@ -30,7 +30,7 @@ export function nextUpdate(live: string, latest: LatestRelease, runs: DeployRun[
   const version = latest.tag_name;
   if (version === live && !again) return { wait: `The site has the latest version, ${live}.` };
   if (isNewer(live, version)) return { wait: `The latest release, ${version}, is older than the site's ${live}.` };
-  // Only one deploy can wait behind a running one, so another could push out one started by hand.
+  // It may be putting this version on the site already.
   if (runs.some((run) => run.status !== "completed")) return { wait: "A deploy is running or waiting." };
   // Every deploy since the release should have put it on the site, so each one here went wrong.
   const tries = runs.filter((run) => run.created_at > latest.published_at).length;
