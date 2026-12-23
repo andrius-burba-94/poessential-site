@@ -1,8 +1,9 @@
 # Build plan for poessential.com
 
-Status on 23 December 2026: steps 0 to 9 are done and https://poessential.com is live. The Home,
-Features and Download pages are all approved by the owner. A new version of the app goes on the site
-by itself (step 9); changes to the site are still deployed by hand, each after the owner's yes.
+Status on 23 December 2026: steps 0 to 8 are done and https://poessential.com is live. The Home,
+Features and Download pages are all approved by the owner. Step 9 is built: a new version of the app
+goes on the site by itself. Changes to the site are still deployed by hand, each after the owner's
+yes.
 
 ![Approved home page](../design/screenshots/home-2000x1170.png)
 
@@ -247,8 +248,8 @@ Done in step 6:
   must be created before the first run: GitHub would make a missing one without the limit. When the
   connection times out, the copy is tried up to three times; no other failure is repeated.
 - Rollback is running the same workflow by hand with an earlier commit of `main`, then reverting the
-  bad commit there. The oldest that can be deployed is step 7's, the first with `build:site`. Until
-  the owner gives a standing yes, the workflow runs only by hand.
+  bad commit there. The oldest that can be deployed is step 7's, the first with `build:site`. The
+  workflow runs by hand, and by itself for a new version of the app (step 9).
 - Visit logs as the Download page promises (decision 44): nginx writes each visit twice, in full and
   with the address shortened (the last part of an IPv4 address zeroed, an IPv6 address cut to its
   first two groups). Full logs are deleted at just under 30 days, shortened ones within a year.
@@ -264,23 +265,26 @@ Done in step 6:
 ### Step 9: keeping downloads current
 - `.github/workflows/update.yml` puts a new version of the app on the site by itself (decision 67).
   When the app's latest release is newer than the one on the live site, it starts the deploy of the
-  commit that is live now, which builds the site again with the new version, date, sizes and
-  checksums. Site changes that are merged but not deployed are not taken along.
+  commit that is live, which builds the site again with the new version, date, sizes and checksums.
+  The site says which commit that is (`/commit.txt`, written by the deploy). Changes to the site
+  that are merged but not deployed are not taken along.
 - **Two ways it starts.** The owner's release command (`npm run sign-release` in the app
   repository) starts it right after publishing. The schedule, twice an hour, is there for when that
   didn't happen: on 23 December 2026 GitHub ran an hourly schedule twice in fifteen hours.
 - **The owner's signature is the approval.** Every deploy, also one started by hand, downloads both
-  files and checks that they carry the owner's signature for that version
-  (`scripts/check-signature.ts`, `lib/release-signature.ts`). It is the signature installed apps ask
-  for; its key is only on the owner's PC. If the app ever changes its key, the public half here must
-  change too.
-- It never goes back to an older version, waits while another deploy is running, and gives up after
-  three failed deploys of a version. A failure makes GitHub email the owner; the hourly check still
-  reports a site that is more than a day behind.
-- What stays by hand: words and pictures. A new version can change what the pages say about the app.
-- GitHub switches schedules off after 60 days without repository activity, and emails first. The
-  release command keeps working.
-- To try it out: start `update` from the Actions tab with "again" ticked.
+  files and checks that they are programs for the right system and carry the owner's signature for
+  that version (`scripts/check-signature.ts`, `lib/release-signature.ts`). It is the signature
+  installed apps ask for; its key is only on the owner's PC. If the app ever changes its key, the
+  public half here must change too, or every deploy stops.
+- It never goes back to an older version and waits while another deploy is running. Each failed try
+  makes GitHub email the owner. After three it stops; when the cause is fixed, start `update` from
+  the Actions tab with "again" ticked. The hourly check still reports a site that is more than a day
+  behind.
+- **What stays by hand: words and pictures.** A new version can make a sentence on the site untrue,
+  as 0.9.29 did with the size of a download. The release command says so each time.
+- GitHub switches a workflow with a schedule off after 60 days without activity in the repository,
+  and emails first. The release command can't start it then and says so; it is switched on again in
+  the Actions tab.
 - **Done when:** publishing an app release updates the site without anyone touching it.
 
 ### After launch
@@ -318,7 +322,7 @@ Run by the reviewers, results shown to the owner in one summary:
 |---|---|---|
 | Each app release | Confirm the site rebuilt and shows the new version and checksum | `maintainer` |
 | Weekly | Review Dependabot pull requests; run the full checks; prepare patch updates for review | `maintainer`, `security-engineer` |
-| Monthly | Certificate renewal dry run; Lighthouse on the live site; broken-link check; confirm the `watch` workflow is still enabled | `maintainer` |
+| Monthly | Certificate renewal dry run; Lighthouse on the live site; broken-link check; confirm the `watch` and `update` workflows are still enabled | `maintainer` |
 | When the app's panel or wording changes | Recapture the pictures and remake the clip (`design/tools/`, `design/clip/`); compare the site's wording with the README | `maintainer`, `content-editor` |
 | On a Next.js security advisory | Assess and patch within a day. `.npmrc` holds back versions younger than 7 days; to let one urgent fix through, install it by name with `--min-release-age=0`, once, and say so in the pull request | `security-engineer` |
 
