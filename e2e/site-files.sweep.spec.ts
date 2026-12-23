@@ -82,3 +82,15 @@ test("the sitemap lists exactly the home, Features and Download pages on the can
   const urls = [...(await response.text()).matchAll(/<loc>\s*([^<]*?)\s*<\/loc>/g)].map((m) => m[1]);
   expect(urls.sort()).toEqual(LISTED.map((p) => `${SITE}${p}`).sort());
 });
+
+test("security.txt gives a private way to report a problem and has not run out", async ({ request }) => {
+  const response = await request.get("/.well-known/security.txt");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toMatch(/^text\/plain/);
+  const lines = (await response.text()).split("\n");
+  expect(lines.filter((l) => l.startsWith("Contact: https://github.com/")).length).toBeGreaterThan(0);
+  expect(lines).toContain(`Canonical: ${SITE}/.well-known/security.txt`);
+  const days = (Date.parse(lines.find((l) => l.startsWith("Expires: "))!.slice(9)) - Date.now()) / 86_400_000;
+  expect(days, "days until it runs out").toBeGreaterThan(30);
+  expect(days, "at most a year ahead (RFC 9116)").toBeLessThanOrEqual(365);
+});

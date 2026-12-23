@@ -13,7 +13,7 @@ const hash = (script: string) => `'sha256-${createHash("sha256").update(script).
 const tag = (...hashes: string[]) =>
   `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; ` +
   `${["script-src 'self'", ...hashes].join(" ")}; style-src 'self'; img-src 'self'; ` +
-  `font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"/>`;
+  `font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"/>`;
 
 /** A temporary site folder holding the given files. */
 function site(files: Record<string, string>) {

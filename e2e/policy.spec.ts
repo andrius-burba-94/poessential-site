@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Locator, Page } from "@playwright/test";
-import { DESKTOP, PAGES, expect, loadPictures, settle, test } from "./support";
+import { DESKTOP, PAGES, expect, foldOut, loadPictures, settle, test } from "./support";
 
 const OUT = fileURLToPath(new URL("../out/", import.meta.url));
 
@@ -100,7 +100,7 @@ test("every built page allows exactly its own inline scripts, in a policy placed
   }
 });
 
-for (const { name, path, status } of PAGES) {
+for (const { name, path } of PAGES) {
   test(`${name} breaks no policy while it is scrolled, left by a link and returned to`, async ({
     pageAt,
   }) => {
@@ -113,9 +113,7 @@ for (const { name, path, status } of PAGES) {
     const target = path === "/features/" ? "Download" : "Features";
     const link = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: target });
     await expectScriptsRan(link);
-    const heading = await page.locator("h1").innerText();
-    // A mark that is lost if the browser loads a new document instead of the router moving.
-    await page.evaluate(() => void document.documentElement.setAttribute("data-e2e-same", ""));
+    const heading = (await page.locator("h1").textContent())!;
 
     await link.click();
     await expect(page).toHaveURL(new RegExp(`/${target.toLowerCase()}/$`));
@@ -123,19 +121,13 @@ for (const { name, path, status } of PAGES) {
     await page.evaluate(loadPictures);
     await page.goBack();
     await expect(page.locator("h1")).toHaveText(heading);
-    // From the not-found page the router itself falls back to loading a new document.
-    if (status === 200) {
-      await expect(page.locator("html"), "the router moved between pages").toHaveAttribute(
-        "data-e2e-same",
-      );
-    }
     await page.evaluate(loadPictures);
 
     expect(reports).toEqual([]);
   });
 }
 
-test("the Download page breaks no policy while its fold-out and Copy buttons are used", async ({
+test("the Download page breaks no policy while its fold-outs and Copy buttons are used", async ({
   pageAt,
   browserName,
 }) => {
@@ -147,16 +139,17 @@ test("the Download page breaks no policy while its fold-out and Copy buttons are
   await page.goto("/download/");
   await settle(page);
 
-  const foldOut = page.locator("details");
-  await foldOut.locator("summary").click();
+  for (const summary of await page.locator("summary").all()) await summary.click();
+  await expect(page.locator("details:not([open])")).toHaveCount(0);
+  const check = foldOut(page, "check-file");
   for (const [i, label] of ["Windows checksum", "Linux checksum"].entries()) {
     // Hidden until the page's own scripts run; says "copied" only once the browser has done it
     // (keyboard.spec.ts reads the clipboard back).
-    await foldOut.getByRole("button", { name: `Copy ${label}` }).click();
-    await expect(foldOut.getByRole("status").nth(i)).toHaveText(`${label} copied`);
+    await check.getByRole("button", { name: `Copy ${label}` }).click();
+    await expect(check.getByRole("status").nth(i)).toHaveText(`${label} copied`);
   }
-  await foldOut.locator("summary").click();
-  await expect(foldOut).not.toHaveAttribute("open");
+  await check.locator("summary").click();
+  await expect(check).not.toHaveAttribute("open");
 
   expect(reports).toEqual([]);
 });

@@ -1,0 +1,10 @@
+{
+  "name": "one-hotkey",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx hyperframes@0.10.63 preview",
+    "check": "npx hyperframes@0.10.63 check",
+    "render": "npx hyperframes@0.10.63 render"
+  }
+}

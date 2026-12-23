@@ -1,6 +1,6 @@
 import { DESKTOP, PAGES, expect, test } from "./support";
 
-// Every link to another site (the app's repository and its licence) must answer. The requests
+// Every link to another site (the app's repository, its licence, the game's rules) must answer. The requests
 // come from the test runner, not the page, so this runs in one browser: files named
 // *.sweep.spec.ts run in Chromium only (see playwright.config.ts).
 

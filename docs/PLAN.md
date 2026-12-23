@@ -13,13 +13,13 @@ offers the download.
 
 | Page | Address | Content | Design status |
 |---|---|---|---|
-| Home | `/` | One window, no scrolling on a computer: what the app is, its real in-game panels, the download, five tools named in a row. On a phone: headline, panel, download, then the rest | **Approved** (direction G) |
-| Features | `/features/` | How it works in three steps, then every tool with a real picture | **Approved** (decision 47) |
-| Download and safety | `/download/` | Both files with version, date, size and SHA-256; the Windows warning; what Linux needs; updates; what the app touches; what the server logs; contact | **Approved** |
+| Home | `/` | One window, no scrolling on a computer: what the app is and for whom, a picture that moves through its five tools, the download. On a phone: headline, picture, "Send the link to my PC", then the rest | **Approved** (direction G; changed by decisions 55, 58 and 61) |
+| Features | `/features/` | A 15-second clip and how it works in three steps, the app's four answers, then every tool with a real picture | **Approved** (decisions 47 and 56) |
+| Download | `/download/` | Both files with version, date and size; install steps; the first item check; and, folded away, four answers about trust, what Linux needs, updates, the optional checksums, what the server logs, and contact | **Approved** (changed by decisions 60 and 64) |
 | Not found | `/404.html` | Short message and a link home | Follows the system; no approval needed |
 
-The owner confirmed the three-page split (decision 46). The home page's "See every feature" link and
-"here's why" link rely on it.
+The owner confirmed the three-page split (decision 46). The home page's "See how they work", "Is it
+allowed?" and "what to click" links rely on it.
 
 Not in this build, and not to be mentioned on the site: build guides, accounts, statistics pages.
 They come later (decisions 3, 4 and 19).
@@ -34,7 +34,7 @@ Full history and the owner's words: [`decisions.md`](decisions.md). The ones tha
 - **Hosting:** the owner's own server, behind its existing nginx, deployed from GitHub Actions by a
   user that can only write this site's folder.
 - **Measurement:** server logs only. No script, no cookies.
-- **Contact:** GitHub for bugs and security reports, plus one email address (not yet chosen).
+- **Contact:** GitHub for bugs and security reports, plus contact@poessential.com (decision 43).
 - **Language:** English.
 
 Things found while testing Next.js 16.5.3 that the build must handle:
@@ -48,12 +48,13 @@ Things found while testing Next.js 16.5.3 that the build must handle:
   Budgets, measured on the home page in step 1: script 150 KB, font 55 KB, pictures 150 KB on a
   phone and 170 KB on a computer, the whole page 400 KB on a phone, at most 14 requests; judge
   Lighthouse by the median of 5 runs. The Features page, which is made of pictures, allows 200 KB
-  of pictures and 16 requests on the phone test, within the same 400 KB total.
+  of pictures and 20 requests on the phone test, within the same 400 KB total. The home page's
+  later pictures and the clip load only when their turn comes or someone asks for them.
 - In the test build one background request returned "not found"
   (`/download/__next.download.__PAGE__.txt`), from a link to a second page. Cause, found in
   step 0: a prefetching `<Link>` asks for `{page}/__next.{page}.__PAGE__.txt`, but the export
-  writes `{page}/__next.{page}/__PAGE__.txt`. Clicking still works. Fix it in step 1 (for example
-  `prefetch={false}` or plain `<a>` links) and make sure no page logs a console error.
+  writes `{page}/__next.{page}/__PAGE__.txt`. The site uses plain `<a>` links between pages, which
+  also show that a slow page is loading and keep the keyboard's place (decision 57).
 - The scaffold's own `AGENTS.md` warns that this Next.js version differs from older ones. Read the
   guides in `node_modules/next/dist/docs/` before writing code, starting with
   `app/guides/static-exports.md`.
@@ -167,7 +168,7 @@ Brought forward so every later page is checked as it is built.
   prerelease, rate-limited.
 - In CI send the workflow's `GITHUB_TOKEN` with the request.
 - Find and fix the "not found" background request noted above if step 1 did not.
-- **Done when:** home shows the live version, date and checksum, and a broken fixture fails the
+- **Done when:** home shows the live version and date, and a broken fixture fails the
   build with a clear message.
 
 ### Step 4: Download and safety page
@@ -208,7 +209,7 @@ Done in step 6:
   inline script per page and writes a `<meta http-equiv="Content-Security-Policy">` as the first
   element after `<meta charset>` in that page's `<head>`, before any script. Each page's policy:
   `default-src 'none'; script-src 'self' <its hashes>; style-src 'self'; img-src 'self'; font-src
-  'self'; connect-src 'self'; base-uri 'none'; form-action 'none'`. `connect-src` is for the
+  'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'`. `connect-src` is for the
   router's own page-data requests.
 - `npm run build:site` is the build and this step in one command. CI runs it, `npm run build` ends
   with it, and the deploy workflow must use one of the two, never `next build` alone.
@@ -256,7 +257,7 @@ Done in step 6:
   site only, with no pre-compressed files, then check the script size on the live site (performance
   review of step 2).
 - **Done when:** the owner has said "go", the site answers on HTTPS for both `poessential.com` and
-  `www` (which redirects), over IPv4 and IPv6, the runbook's checks on the server's other sites
+  `www` (which redirects), over IPv4 and IPv6, the runbook's checks
   pass, and the certificate renews in a dry run.
 
 ### Step 9: keeping downloads current
@@ -272,6 +273,9 @@ Done in step 6:
   browser test cannot hold back a new download.
 - Only one deploy can wait behind a running one, so a scheduled run must not start a deploy unless the
   tag changed, or it could push out one started by hand.
+- Until then, `.github/workflows/watch.yml` checks the live site every hour and GitHub emails the
+  owner when something is wrong, including when the site is more than a day behind the app
+  (decision 53). The deploy workflow runs the same check on the built site before it copies it.
 - **Owner gate:** this is an automatic deploy, so it needs the standing yes from `CLAUDE.md`.
 - **Done when:** publishing an app release updates the site within about an hour without anyone
   touching it.
@@ -279,7 +283,7 @@ Done in step 6:
 ### After launch
 - Statistics from the access log. The owner asked for dashboards (Grafana and Loki were named);
   an earlier review suggested starting with a lighter report (GoAccess). Present both with their
-  running cost and let the owner choose. This adds services to a shared server, so it has its own
+  running cost and let the owner choose. This adds services, so it has its own
   approval.
 - `maintainer` takes over the routine in section 7.
 
@@ -311,9 +315,9 @@ Run by the reviewers, results shown to the owner in one summary:
 |---|---|---|
 | Each app release | Confirm the site rebuilt and shows the new version and checksum | `maintainer` |
 | Weekly | Review Dependabot pull requests; run the full checks; prepare patch updates for review | `maintainer`, `security-engineer` |
-| Monthly | Certificate renewal dry run; Lighthouse on the live site; broken-link check; confirm the scheduled rebuild is still enabled | `maintainer` |
-| When the app's panel or wording changes | Recapture the panels; compare the site's wording with the README | `maintainer`, `content-editor` |
-| On a Next.js security advisory | Assess and patch within a day | `security-engineer` |
+| Monthly | Certificate renewal dry run; Lighthouse on the live site; broken-link check; confirm the `watch` workflow is still enabled | `maintainer` |
+| When the app's panel or wording changes | Recapture the pictures and remake the clip (`design/tools/`, `design/clip/`); compare the site's wording with the README | `maintainer`, `content-editor` |
+| On a Next.js security advisory | Assess and patch within a day. `.npmrc` holds back versions younger than 7 days; to let one urgent fix through, install it by name with `--min-release-age=0`, once, and say so in the pull request | `security-engineer` |
 
 The maintainer prepares branches; the Coordinator asks the owner before opening or merging any
 pull request, as for every other change.
@@ -332,6 +336,3 @@ Ask these in plain English, at the point they are needed, not all at once.
    decision. Mention it once so they can align the README if they wish.
 6. **Three pages.** Answered: Home, Features and Download (decision 46).
 7. **Item pictures in screenshots.** Answered: fine, as the app shows them (decision 45).
-
-At launch, also remind the owner, once and in chat only, of the server risks listed at the end of
-`../private/server-notes.md`. Change none of them unasked.

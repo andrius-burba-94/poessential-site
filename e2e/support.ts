@@ -1,5 +1,5 @@
 // Shared pieces for the browser tests: the pages, window sizes, a page opener and the layout probe.
-import { test as base, expect, type Page } from "@playwright/test";
+import { test as base, expect, type Locator, type Page } from "@playwright/test";
 
 export { expect };
 
@@ -134,7 +134,10 @@ export async function settle(page: Page) {
     await Promise.all(
       shown.map((img) => (img.complete ? null : img.decode().catch(() => null))),
     );
-    const animations = document.getAnimations();
+    // "clock" is the 8-second line that moves the home page's picture on, not part of the arrival.
+    const animations = document
+      .getAnimations()
+      .filter((a) => (a as CSSAnimation).animationName?.endsWith("clock") !== true);
     const isEndless = (a: Animation) => a.effect?.getComputedTiming().endTime === Infinity;
     await Promise.all(
       animations.filter((a) => !isEndless(a)).map((a) => a.finished.catch(() => null)),
@@ -246,6 +249,8 @@ export interface Layout {
   panelTop: number;
   /** Bottom of the column holding the headline, sentence, buttons and fine print. */
   textBottom: number;
+  /** The gold button: the Windows download, or on a touch phone "Send the link to my PC". */
+  mainButton: { top: number; bottom: number };
   windowsButton: { top: number; bottom: number };
   linuxButton: { top: number; bottom: number };
   /** Lines each button label takes. */
@@ -257,20 +262,28 @@ export function measureHome(): Layout {
   const doc = document.documentElement;
   const keep = document.querySelector<HTMLImageElement>("img[src*='panel-keep']")!;
   const skip = document.querySelector<HTMLImageElement>("img[src*='panel-skip']")!;
-  const windows = document.querySelector<HTMLAnchorElement>("a[href$='.exe']")!;
-  const linux = document.querySelector<HTMLAnchorElement>("a[href$='.AppImage']")!;
-  // The Keep panel sits in a crop box; on a phone the crop cuts it short.
-  const crop = keep.parentElement!.getBoundingClientRect();
+  // The links are in the page more than once, for a computer and for a phone; only one is shown.
+  const shown = (selector: string) =>
+    [...document.querySelectorAll<HTMLAnchorElement>(selector)].find((a) => a.getClientRects().length > 0)!;
+  const windows = shown("a[href$='.exe']");
+  const linux = shown("a[href$='.AppImage']");
+  // The Keep panel sits in the place every picture shares; on a phone that cuts it short.
+  const crop = keep.closest("[role='tabpanel']")!.parentElement!.getBoundingClientRect();
 
   const textRects = (root: Element) => {
-    const rects: { text: string; rect: DOMRect }[] = [];
+    const rects: { text: string; rect: DOMRect; unseen: boolean }[] = [];
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (!node.textContent?.trim()) continue;
       range.selectNodeContents(node);
+      // On a phone the names of the tools are one line that scrolls sideways inside the page.
+      const line = node.parentElement?.closest("[role='tablist']");
+      let unseen = Boolean(line && line.scrollWidth > line.clientWidth);
+      // Words only for screen readers are clipped to a pixel; where they would end is no matter.
+      for (let e = node.parentElement; e; e = e.parentElement) if (getComputedStyle(e).clipPath !== "none") unseen = true;
       for (const rect of range.getClientRects()) {
-        if (rect.width > 1) rects.push({ text: node.textContent.trim().slice(0, 30), rect });
+        if (rect.width > 1) rects.push({ text: node.textContent.trim().slice(0, 30), rect, unseen });
       }
     }
     return rects;
@@ -304,6 +317,7 @@ export function measureHome(): Layout {
     winHeight: doc.clientHeight,
     winWidth: doc.clientWidth,
     textOutside: textRects(document.body)
+      .filter(({ unseen }) => !unseen)
       .filter(({ rect }) => rect.left < -0.5 || rect.right > doc.clientWidth + 0.5)
       .map(({ text }) => text),
     headlineOverPanel: textRects(document.querySelector("h1")!)
@@ -312,6 +326,7 @@ export function measureHome(): Layout {
     panelBottom: Math.min(crop.bottom, keep.getBoundingClientRect().bottom),
     panelTop: keep.getBoundingClientRect().top,
     textBottom: document.querySelector("h1")!.parentElement!.getBoundingClientRect().bottom,
+    mainButton: box(shown("a[class*='main']")),
     windowsButton: box(windows),
     linuxButton: box(linux),
     buttonLines: [lines(windows), lines(linux)],
@@ -335,6 +350,8 @@ export function measureSideways() {
     for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) {
       const s = getComputedStyle(e);
       if (s.clipPath !== "none") return true;
+      // Inside a line of links that scrolls sideways on its own (a phone's section links).
+      if (e !== el && s.overflowX === "auto" && e.scrollWidth > e.clientWidth) return true;
       const r = e.getBoundingClientRect();
       if (s.overflow !== "visible" && (r.width <= 1 || r.height <= 1)) return true;
     }
@@ -361,6 +378,44 @@ export function measureSideways() {
     }
   }
   return { docWidth: doc.scrollWidth, winWidth: width, outside };
+}
+
+/**
+ * Contrast of each element's text as painted, shadows over it included: the lightest pixel in its
+ * box against the darkest. The elements must be in the window.
+ */
+export async function paintedContrast(page: Page, targets: Locator[]) {
+  const boxes = await Promise.all(targets.map((target) => target.boundingBox()));
+  const png = (await page.screenshot()).toString("base64");
+  // Read on an empty page: the site's own policy would refuse the picture.
+  const reader = await page.context().newPage();
+  const ratios = await reader.evaluate(
+    async ([data, areas]) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      [canvas.width, canvas.height] = [image.width, image.height];
+      const context = canvas.getContext("2d")!;
+      context.drawImage(image, 0, 0);
+      return areas.map((box) => {
+        const { data: rgba } = context.getImageData(box!.x, box!.y, box!.width, box!.height);
+        let [darkest, lightest] = [1, 0];
+        for (let p = 0; p < rgba.length; p += 4) {
+          const [r, g, b] = [rgba[p], rgba[p + 1], rgba[p + 2]].map((c) =>
+            c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4,
+          );
+          const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          darkest = Math.min(darkest, light);
+          lightest = Math.max(lightest, light);
+        }
+        return (lightest + 0.05) / (darkest + 0.05);
+      });
+    },
+    [png, boxes] as const,
+  );
+  await reader.close();
+  return ratios;
 }
 
 export interface LoadedPicture {
@@ -399,3 +454,10 @@ export async function loadPictures(): Promise<LoadedPicture[]> {
   scrollTo(0, 0);
   return result;
 }
+
+/** Waits until the page's scripts run: only then does Home show Pause, and Download its Copy buttons. */
+export const scriptsStarted = (page: Page) =>
+  expect(page.locator("[class*='pause'], #check-file button").first()).not.toHaveAttribute("hidden");
+
+/** The Download page's fold-out that holds the element with this id (decision 64). */
+export const foldOut = (page: Page, id: string) => page.locator("details", { has: page.locator(`#${id}`) });

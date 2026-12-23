@@ -1,5 +1,5 @@
 // Captures the app's in-game panel at high resolution, so the website never has to enlarge a
-// screenshot. This is how design/assets/panel-keep.webp and panel-skip.webp were made.
+// screenshot: one panel for each of the app's four answers, Keep, Craft, Maybe and Skip.
 //
 // The app repository ships a design preview that serves its real interface with sample data:
 //
@@ -11,55 +11,124 @@
 // that show item pictures (settings, item targets) it fetches them from the games' image servers,
 // as the app itself does; the overlay page used here does not.
 //
-// Then, in another terminal, with Chrome installed:
+// Then, in another terminal, with Chrome and Node 24 or later:
 //
 //   npm install --no-save puppeteer-core@26.1.0
-//   node capture-panels.mjs <output folder> [scale] [port]
+//   node capture-panels.mjs <output folder> <PoEssential folder> [port]
 //
-// It writes panel-keep.png and panel-skip.png. Convert them to WebP (quality about 92) and to the
-// one-times and two-times sizes for srcset.
+// It writes panel-keep.png, panel-craft.png, panel-maybe.png and panel-skip.png, three times
+// normal size. convert-pictures.mjs turns them into the site's files.
 //
-// Other pages of the preview can be captured the same way: /settings.html, /tree.html,
-// /gap.html, /patch.html. Check the preview's sample data still suits the caption on the site:
-// the panels show sample items, and the page says so.
+// The samples are the preview's own, changed only so that they suit both games and add up. Each
+// answer and its reason come from the app's own decideVerdict(), given the facts typed below: keep
+// those facts the same as the rows each panel shows. After an app release, compare the new pictures
+// with the alt texts in app/showcase.tsx and app/features/page.tsx.
 
 import puppeteer from "puppeteer-core";
 import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
-const out = process.argv[2];
-const scale = Number(process.argv[3]) || 3;
-const port = Number(process.argv[4]) || 5199;
-if (!out) {
-  console.error("Usage: node capture-panels.mjs <output folder> [scale] [port]");
+const [out, app, portArg] = process.argv.slice(2);
+if (!out || !app) {
+  console.error("Usage: node capture-panels.mjs <output folder> <PoEssential folder> [port]");
   process.exit(1);
 }
+const port = Number(portArg) || 5199;
+const { decideVerdict } = await import(pathToFileURL(resolve(app, "overlay/src/main/verdict.ts")));
 
-const candidates = [
+const executablePath = [
   process.env.CHROME_PATH,
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
   "/usr/bin/google-chrome",
   "/usr/bin/chromium",
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-].filter(Boolean);
-const executablePath = candidates.find((p) => existsSync(p));
+].filter(Boolean).find((p) => existsSync(p));
 if (!executablePath) {
   console.error("Chrome not found. Set CHROME_PATH to its executable.");
   process.exit(1);
 }
 
-const browser = await puppeteer.launch({ executablePath, headless: true, args: ["--hide-scrollbars"] });
-const page = await browser.newPage();
-await page.setViewport({ width: 600, height: 1200, deviceScaleFactor: scale });
+// What the item does to the sample character, as each panel shows it.
+const better = { warnings: [], metrics: { dpsLabel: "Full DPS", dpsPct: 5.8, ehpPct: 3.1, lifeDelta: 68 } };
+const similar = { warnings: [], metrics: { dpsLabel: "Full DPS", dpsPct: 1.2, ehpPct: 0.9, lifeDelta: -12 } };
+const worse = {
+  warnings: [{ text: "Fire resistance drops below the cap: 75% → 61%.", bad: true, res: { name: "Fire", before: 75, after: 61 } }],
+  metrics: { dpsLabel: "Full DPS", dpsPct: -14.9, ehpPct: -8.4, lifeDelta: 68 },
+};
+const guide = (level, matched, total, craftable = []) => ({ level, matched, total, craftable });
+const answers = {
+  keep: decideVerdict(guide("usable", 2, 4), better, false),
+  craft: decideVerdict(guide("usable", 2, 4, ["+# to maximum Mana"]), better, false),
+  maybe: decideVerdict(guide("usable", 2, 4), similar, false),
+  skip: decideVerdict(guide("weak", 1, 3), worse, false),
+};
 
-for (const which of ["keep", "skip"]) {
-  await page.goto(`http://127.0.0.1:${port}/overlay.html?case=${which}`, { waitUntil: "networkidle0" });
-  await page.evaluate(() => document.fonts.ready);
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  const panel = await page.$(".panel");
-  if (!panel) throw new Error(`No .panel element for case=${which}. Has the app's overlay markup changed?`);
-  const box = await panel.boundingBox();
-  await panel.screenshot({ path: `${out}/panel-${which}.png` });
-  console.log(`${which}: ${Math.round(box.width)}x${Math.round(box.height)} CSS pixels at ${scale}x`);
+/** Runs in the preview: its sample items, fitted to one answer. */
+function show(which, verdict) {
+  const cases = structuredClone(window.__cases);
+  const set = (rows, key, after, delta, dir) => Object.assign(rows.find((r) => r.key === key), { after, delta, dir });
+  const panel = which === "skip" ? cases.skip : cases.keep;
+  panel.verdict = verdict;
+  const [result] = panel.results;
+  const { impact } = panel.pob;
+  if (which === "craft") {
+    // The app offers a craft only for a stat the guide must have.
+    result.rows.find((row) => row.craftable).requirement.priority = "must";
+  }
+  if (which === "skip") {
+    // All skills, as "Full DPS" says, and changes of 10% or more without decimals, as the app writes them.
+    panel.pob.dps = { mode: "full" };
+    set(impact.rows, "FullDPS", "350.9k", "−15%", -1);
+    // Gloves: linked sockets and corruption, in the preview's sample, are for one game only.
+    panel.item = {
+      name: "Grim Clutches", baseType: "Vaal Wraps", rarity: "RARE", itemLevel: 79,
+      facts: {
+        type: "Gloves", itemLevel: 79, requires: { level: 75, dex: 52, int: 52 },
+        defences: [
+          { kind: "evasion", label: "Evasion", value: [90, 90], base: [90, 90] },
+          { kind: "energyShield", label: "Energy Shield", value: [27, 27], base: [27, 27] },
+        ],
+      },
+    };
+    Object.assign(result, { slot: "Gloves", target: { source: "guide", baseTypes: ["Vaal Wraps"] } });
+    for (const row of result.rows) if (row.status === "missing") delete row.tier;
+    Object.assign(impact, { slot: "Gloves", replacing: "Vaal Wraps", warnings: impact.warnings.filter((w) => w.bad) });
+    // The item has 68 life, so that is what it adds.
+    set(impact.rows, "Life", "4,880", "+68", 1);
+  } else if (which !== "craft") {
+    // The crafting bench is only in Path of Exile 1, and there the app says Craft, not Keep.
+    for (const row of result.rows) delete row.craftable;
+  }
+  if (which === "maybe") {
+    panel.item = { name: "Storm Loop", baseType: "Prismatic Ring", rarity: "RARE", itemLevel: 80, facts: { type: "Ring", itemLevel: 80, requires: { level: 60 } } };
+    Object.assign(result, { slot: "Ring 1", target: { source: "guide", baseTypes: ["Prismatic Ring"] } });
+    Object.assign(impact, { slot: "Ring 1", replacing: "Prismatic Ring" });
+    set(impact.rows, "FullDPS", "417.2k", "+1.2%", 1);
+    set(impact.rows, "Life", "4,800", "−12", -1);
+    set(impact.rows, "TotalEHP", "38.5k", "+0.9%", 1);
+    impact.rows = impact.rows.filter((r) => ["FullDPS", "Life", "TotalEHP"].includes(r.key));
+    const [life, cold, lightning, mana] = result.rows;
+    result.rows = [{ ...life, status: "partial", value: 31, tier: 6 }, cold, { ...lightning, status: "match", value: 33, tier: 4 }, mana];
+  }
+  window.__show(panel);
+  for (const e of [document.documentElement, document.body]) e.style.background = "transparent";
 }
 
+const browser = await puppeteer.launch({ executablePath, headless: true, args: ["--hide-scrollbars"] });
+const page = await browser.newPage();
+await page.setViewport({ width: 640, height: 1300, deviceScaleFactor: 3 });
+for (const [which, verdict] of Object.entries(answers)) {
+  await page.goto(`http://127.0.0.1:${port}/overlay.html?case=keep`, { waitUntil: "networkidle0" });
+  await page.evaluate(show, which, verdict);
+  await page.evaluate(() => document.fonts.ready);
+  await new Promise((done) => setTimeout(done, 600));
+  const panel = await page.$("#root");
+  if (!panel) throw new Error(`No #root for ${which}. Has the app's overlay markup changed?`);
+  await panel.screenshot({ path: `${out}/panel-${which}.png`, omitBackground: true });
+  const { width, height } = await panel.boundingBox();
+  // Where the panel's second part starts: the Features page shows the part above it.
+  const cut = await page.evaluate(() => document.querySelector("#root .verdict").getBoundingClientRect().bottom - document.querySelector("#root").getBoundingClientRect().top);
+  console.log(`${which}: "${verdict.title}: ${verdict.reason}", ${width}x${height}, answer ends at ${cut}`);
+}
 await browser.close();

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { preload } from "react-dom";
 import { SITE } from "../lib/page-metadata";
 import "./globals.css";
@@ -15,8 +14,8 @@ export const metadata: Metadata = {
 
 const FONT = "/fonts/archivo-variable-latin.woff2";
 
-// Internal links use prefetch={false}: the export names prefetch files differently from what the
-// router asks for, which logs a 404 (docs/PLAN.md section 2).
+// Links between pages are ordinary <a> links. The framework's own kind shows nothing while a slow
+// page loads, and loses the keyboard's place after a jump to a section (audit of December 2026).
 export default function RootLayout({ children }: LayoutProps<"/">) {
   preload(FONT, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 
@@ -25,10 +24,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <div className={styles.shell}>
           <header className={styles.topbar}>
-            <Link href="/" prefetch={false} className={styles.name}>
+            <a href="/" className={styles.name}>
               <BrandMark />
               PoEssential
-            </Link>
+            </a>
             <nav aria-label="Main" className={styles.links}>
               <NavLink href="/features/">Features</NavLink>
               <NavLink href="/download/">Download</NavLink>
@@ -44,9 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <a href="https://github.com/andrius-burba-94/PoEssential/blob/main/LICENSE">
                 MIT License
               </a>
-              <Link href="/download/#privacy" prefetch={false}>
-                Privacy and contact
-              </Link>
+              <a href="/download/#privacy">Privacy and contact</a>
             </p>
           </footer>
         </div>

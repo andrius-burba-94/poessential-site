@@ -39,13 +39,13 @@ for (const screen of PHONES) {
     expect(layout.windowsButton.bottom, "bottom of Download for Windows").toBeLessThanOrEqual(
       layout.winHeight,
     );
-    expect(layout.linuxButton.bottom, "bottom of Linux AppImage").toBeLessThanOrEqual(
+    expect(layout.linuxButton.bottom, "bottom of Download for Linux").toBeLessThanOrEqual(
       layout.winHeight,
     );
   });
 }
 
-test("on a 375x667 phone the panel and the Windows button are on the first screen", async ({
+test("on a 375x667 phone the panel and the gold button are on the first screen", async ({
   pageAt,
 }) => {
   const page = await pageAt({ width: 375, height: 667, mobile: true });
@@ -53,7 +53,7 @@ test("on a 375x667 phone the panel and the Windows button are on the first scree
   await settle(page);
   const layout = await page.evaluate(measureHome);
   expect(layout.panelBottom, "bottom of the panel").toBeLessThanOrEqual(layout.winHeight);
-  expect(layout.windowsButton.bottom, "bottom of Download for Windows").toBeLessThanOrEqual(
+  expect(layout.mainButton.bottom, "bottom of the gold button").toBeLessThanOrEqual(
     layout.winHeight,
   );
 });

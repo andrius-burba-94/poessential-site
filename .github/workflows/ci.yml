@@ -66,6 +66,12 @@ jobs:
         # would fetch the release a second time.
         run: npm run build:site
 
+      - name: Check the site's addresses, downloads and checksums
+        # The deploy runs this again. A new outside link must be added to lib/site-watch.ts.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/watch-site.ts out
+
       - name: Keep the built site for the browser jobs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -75,6 +81,8 @@ jobs:
           path: |
             out/
             data/release.json
+          # For .well-known/security.txt.
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 3
 

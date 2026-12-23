@@ -3,7 +3,7 @@ import { DESKTOP, expect, settle, test } from "./support";
 
 const KEEP = "img[src*='panel-keep']";
 const SKIP = "img[src*='panel-skip']";
-const MAIN = "a[href$='.exe']";
+const MAIN = "[class*='beside'] [class*='buttons'] a[href$='.exe']";
 
 /** Animations and transitions on the page right now, and the motion styles of the moving parts. */
 function motion(page: Page) {

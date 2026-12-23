@@ -2,7 +2,8 @@
 // Usage: node scripts/serve.mjs <folder> <port>
 //
 // For each request: the file at the path, else the path's index.html, else 404.html with status
-// 404. Text is gzipped when the browser accepts it. Listens on 127.0.0.1 only, and refuses any
+// 404. Text is gzipped when the browser accepts it, and part of a file is sent when asked for one
+// range of it, as browsers do for video. Listens on 127.0.0.1 only, and refuses any
 // path that would leave the folder. No dependencies.
 import { createServer } from "node:http";
 import { readFileSync, statSync } from "node:fs";
@@ -28,6 +29,7 @@ const TYPES = {
   ".webp": "image/webp",
   ".avif": "image/avif",
   ".ico": "image/x-icon",
+  ".mp4": "video/mp4",
   ".woff2": "font/woff2",
 };
 // The fixed headers planned for the live server (docs/PLAN.md, step 7), sent with every response.
@@ -102,8 +104,18 @@ createServer((req, res) => {
       headers["content-encoding"] = "gzip";
     }
   }
+  let status = found.status;
+  const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? "");
+  if (range && status === 200 && !headers["content-encoding"] && Number(range[1]) < body.length) {
+    const start = Number(range[1]);
+    const end = range[2] ? Math.min(Number(range[2]), body.length - 1) : body.length - 1;
+    headers["content-range"] = `bytes ${start}-${end}/${body.length}`;
+    body = body.subarray(start, end + 1);
+    status = 206;
+  }
+  headers["accept-ranges"] = "bytes";
   headers["content-length"] = body.length;
-  res.writeHead(found.status, headers);
+  res.writeHead(status, headers);
   res.end(req.method === "HEAD" ? undefined : body);
 }).listen(port, "127.0.0.1", () => {
   console.log(`Serving ${root} at http://127.0.0.1:${port}/`);

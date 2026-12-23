@@ -54,6 +54,11 @@
   color: #fff;
 }
 
+.links a[aria-current] {
+  text-decoration: underline 2px var(--gold);
+  text-underline-offset: 8px;
+}
+
 .footer {
   display: flex;
   flex-wrap: wrap;
@@ -78,6 +83,20 @@
   text-underline-offset: 4px;
 }
 
+/* On the long Features page, marked data-long, the top bar stays in view on a computer. (On a phone
+   the section links do.) */
+@media (min-width: 701px) {
+  :global(body):has(main[data-long]) .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    margin: 0 calc(var(--side) * -1);
+    padding-inline: var(--side);
+    background: var(--page);
+    box-shadow: 0 1px 0 var(--hairline);
+  }
+}
+
 @media (max-width: 700px) {
   .topbar {
     padding: 12px 0 2px;
@@ -86,5 +105,20 @@
   .links {
     gap: 4px 20px;
     font-size: 14px;
+  }
+
+  /* Room for a finger, without moving anything. */
+  .links a,
+  .footerLinks a {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+
+  .footer {
+    padding-bottom: 24px;
+  }
+
+  .footerLinks {
+    gap: 24px;
   }
 }
