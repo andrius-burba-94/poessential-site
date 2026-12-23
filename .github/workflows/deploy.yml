@@ -251,4 +251,7 @@ jobs:
           script=$(cd site && find _next/static -name '*.js' | sort | head -n 1)
           check / 200 index.html
           check /no-such-page/ 404 404.html
+          # Not in the oldest versions, which a rollback may bring back.
+          [ ! -f site/.well-known/security.txt ] ||
+            check /.well-known/security.txt 200 .well-known/security.txt
           check "/$script" 200 "$script"

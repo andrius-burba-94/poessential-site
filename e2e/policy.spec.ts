@@ -201,6 +201,7 @@ for (const [what, path, status] of [
       .soft(headers["content-security-policy"])
       .toBe("frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
     expect.soft(headers["permissions-policy"]).toMatch(/\bcamera=\(\).*\bgeolocation=\(\)/);
+    expect.soft(headers["permissions-policy"], "for the clip").toContain("fullscreen=(self)");
     expect.soft(headers["permissions-policy"], "the Copy buttons need it").not.toContain("clipboard");
   });
 }

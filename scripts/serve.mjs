@@ -38,13 +38,14 @@ const TYPES = {
 const SECURITY_HEADERS = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
-  // Features the site never uses. clipboard-write is not listed: the Copy buttons need it.
+  // Features the site never uses, and full screen, which only the site's own clip may use.
+  // clipboard-write is not listed: the Copy buttons need it.
   "permissions-policy": [
     "accelerometer", "autoplay", "bluetooth", "camera", "display-capture", "encrypted-media",
     "fullscreen", "geolocation", "gyroscope", "hid", "idle-detection", "local-fonts", "magnetometer",
     "microphone", "midi", "payment", "picture-in-picture", "publickey-credentials-get",
     "screen-wake-lock", "serial", "usb", "xr-spatial-tracking",
-  ].map((feature) => `${feature}=()`).join(", "),
+  ].map((feature) => `${feature}=${feature === "fullscreen" ? "(self)" : "()"}`).join(", "),
   // The rest of the policy is in each page (lib/page-policy.ts). Browsers enforce both.
   "content-security-policy": "frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
 };
