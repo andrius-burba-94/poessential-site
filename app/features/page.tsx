@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "../../lib/page-metadata";
 import { ArrowIcon } from "../icons";
-import { srcset } from "../pictures";
+import { picture, srcset } from "../pictures";
 import { Clip } from "./clip";
 import { Enlarge } from "./enlarge";
 import styles from "./page.module.css";
@@ -170,7 +170,7 @@ function Shot({ tool }: { tool: Tool }) {
         <picture>
           {phone}
           <img
-            src="/images/features/patch-impact-wide-1100.webp"
+            src={picture("features/patch-impact-wide-1100")}
             srcSet={srcset("features/patch-impact-wide", [...PART_WIDTHS, 2640, 3520])}
             sizes={WIDE_SIZES}
             width={tool.part.width}
@@ -186,7 +186,7 @@ function Shot({ tool }: { tool: Tool }) {
   return (
     <figure className={styles.shot}>
       <Enlarge
-        file={`/images/features/${tool.file}-${LARGEST}.webp`}
+        file={picture(`features/${tool.file}-${LARGEST}`)}
         width={LARGEST}
         height={Math.round((LARGEST * tool.window.height) / tool.window.width)}
         title={tool.title}
@@ -201,7 +201,7 @@ function Shot({ tool }: { tool: Tool }) {
             height={tool.part.height}
           />
           <img
-            src={`/images/features/${tool.file}-960.webp`}
+            src={picture(`features/${tool.file}-960`)}
             srcSet={srcset(`features/${tool.file}`, WINDOW_WIDTHS)}
             sizes={SHOT_SIZES}
             width={tool.window.width}
@@ -300,7 +300,7 @@ export default function Features() {
                   height={599}
                 />
                 <img
-                  src={`/images/answers/${id}-700.webp`}
+                  src={picture(`answers/${id}-700`)}
                   srcSet={srcset(`answers/${id}`, [470, 700, 940, 1410])}
                   sizes="(max-width: 1300px) 44.5vw, min(26vw, 470px)"
                   width={1440}

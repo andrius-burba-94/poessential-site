@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { srcset } from "../pictures";
+import { picture, srcset } from "../pictures";
 import styles from "./page.module.css";
 
 const FILE = "/media/check.mp4";
@@ -30,7 +30,7 @@ export function Clip() {
           <img
             ref={still}
             className={styles.film}
-            src="/images/clip-960.webp"
+            src={picture("clip-960")}
             srcSet={srcset("clip", [480, 731, 960, 1080, 1462, 1920])}
             sizes="(max-width: 900px) calc(100vw - 40px), min(50.75vw, 906px)"
             width={1920}

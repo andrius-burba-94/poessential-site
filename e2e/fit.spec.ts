@@ -22,6 +22,25 @@ for (const screen of APPROVED_DESKTOP) {
   });
 }
 
+// The last three are a 1920x1080 monitor with a browser's bars taken off.
+for (const screen of [...APPROVED_DESKTOP, { width: 1920, height: 969 }, { width: 1920, height: 953 }, { width: 1920, height: 911 }]) {
+  test(`the home page's picture ends above the row of tools at ${sizeName(screen)}`, async ({ pageAt }) => {
+    const page = await pageAt(screen, { reducedMotion: "reduce" });
+    await page.goto("/");
+    await settle(page);
+    const row = (await page.getByRole("tablist").boundingBox())!;
+    for (const tab of await page.getByRole("tab").all()) {
+      await tab.click();
+      const shown = page.locator(`#${await tab.getAttribute("aria-controls")}`);
+      await expect(shown).toHaveAttribute("data-shown");
+      for (const picture of await shown.locator("img").filter({ visible: true }).all()) {
+        const box = (await picture.boundingBox())!;
+        expect.soft(box.y + box.height, `bottom of ${await tab.innerText()}`).toBeLessThanOrEqual(row.y);
+      }
+    }
+  });
+}
+
 const PHONES: Screen[] = [
   { width: 390, height: 844, mobile: true },
   { width: 360, height: 780, mobile: true },

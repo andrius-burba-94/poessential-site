@@ -148,7 +148,7 @@ test("the clip loads only when it is pressed, plays without controls over its wo
   expect(media, "clip requests before the press").toEqual([]);
   await page.getByRole("link", { name: /Play the 15-second clip/ }).click();
   const video = page.locator("video");
-  await expect(video).toHaveAttribute("poster", /\/images\/clip-\d+\.webp$/);
+  await expect(video).toHaveAttribute("poster", /\/images\/clip-\d+\.webp\?[0-9a-f]{8}$/);
   // Playwright's Chromium, and its WebKit on Windows, come without the H.264 decoder of the real
   // ones: there the clip fails and the still comes back.
   if (browserName !== "firefox") return;
