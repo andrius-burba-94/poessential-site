@@ -203,7 +203,7 @@ export default function Download() {
               <p>
                 The first time you start it for each game, it downloads its own copy of Path of
                 Building, so you don&apos;t need to install one. That takes about 70 MB for Path of
-                Exile 1 and 440 MB for Path of Exile 2. After that it goes online to load the guides
+                Exile 1 and 55 MB for Path of Exile 2. After that it goes online to load the guides
                 and builds you add by link, item and passive tree pictures and the trade site&apos;s
                 list of leagues, and to update itself and its copy of Path of Building.
               </p>
