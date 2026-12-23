@@ -1,5 +1,9 @@
 // The files around the pages (step 6): icons, the link-preview picture, robots.txt and the
 // sitemap. Plain requests to the built site, so Chromium only (files named *.sweep.spec.ts).
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { DESKTOP, PAGES, expect, test } from "./support";
 
 const SITE = "https://poessential.com";
@@ -49,6 +53,21 @@ test("every icon the pages link to answers with its type and its stated size, an
     const actual = href.includes(".ico") ? icoSizes(body) : [pngSize(body)].map((s) => `${s.width}x${s.height}`);
     if (sizes) expect(actual, `${href} holds the size it states`).toContain(sizes);
   }
+});
+
+// Decision 65. The live server lets browsers keep pictures for a day, so an address must change with
+// its picture.
+test("every picture's address ends in a code made from the pictures, in the pages and their scripts", () => {
+  const out = fileURLToPath(new URL("../out/", import.meta.url));
+  const files = (readdirSync(out, { recursive: true }) as string[]).filter((f) => /\.(html|js)$/.test(f));
+  const text = files.map((f) => readFileSync(join(out, f), "utf8")).join("\n");
+  const versions = [...text.matchAll(/\/images\/[^"'`\s,\\]*?\.webp([^"'`\s,\\]*)/g)].map((m) => m[1]);
+  expect(versions.length, "picture addresses found").toBeGreaterThan(50);
+  // Worked out again here, the way next.config.ts does.
+  const hash = createHash("sha256");
+  const pictures = (readdirSync(join(out, "images"), { recursive: true }) as string[]).filter((f) => f.endsWith(".webp"));
+  for (const f of pictures.sort()) hash.update(readFileSync(join(out, "images", f)));
+  expect([...new Set(versions)]).toEqual([`?${hash.digest("hex").slice(0, 8)}`]);
 });
 
 test("the link-preview picture is a 1200x630 PNG on this site", async ({ pageAt, request }) => {

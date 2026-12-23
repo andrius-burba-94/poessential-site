@@ -2,7 +2,7 @@
 
 import { useEffect, useReducer, useRef } from "react";
 import { ArrowIcon } from "./icons";
-import { srcset } from "./pictures";
+import { picture, srcset } from "./pictures";
 import { useScripts } from "./use-scripts";
 import styles from "./page.module.css";
 
@@ -170,7 +170,7 @@ export function Showcase({ children, actions }: Props) {
                     />
                     <img
                       className={styles.keep}
-                      src="/images/panel-keep-940.webp"
+                      src={picture("panel-keep-940")}
                       srcSet={srcset("panel-keep", PANEL_WIDTHS)}
                       sizes={sizes(0.6764)}
                       width={1440}
@@ -182,7 +182,7 @@ export function Showcase({ children, actions }: Props) {
                   </picture>
                   <img
                     className={styles.skip}
-                    src="/images/panel-skip-940.webp"
+                    src={picture("panel-skip-940")}
                     srcSet={srcset("panel-skip", PANEL_WIDTHS)}
                     sizes={sizes(0.6038)}
                     width={1440}
@@ -202,7 +202,7 @@ export function Showcase({ children, actions }: Props) {
                     height={t.phone.height}
                   />
                   <img
-                    src={`/images/${t.file}-1100.webp`}
+                    src={picture(`${t.file}-1100`)}
                     srcSet={srcset(t.file, t.widths)}
                     sizes={sizes(1.0773)}
                     width={t.width}

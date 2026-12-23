@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
 };
 
+// Browsers keep the font for 30 days, so a changed font needs a new file name (also in globals.css).
 const FONT = "/fonts/archivo-variable-latin.woff2";
 
 // Links between pages are ordinary <a> links. The framework's own kind shows nothing while a slow

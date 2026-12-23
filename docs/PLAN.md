@@ -220,7 +220,8 @@ Done in step 6:
 - The server sends the rest as fixed headers on every response, errors included:
   `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: strict-origin-when-cross-origin`, a `Permissions-Policy` that turns off
-  features the site never uses (not `clipboard-write`, which the Copy buttons need), and
+  features the site never uses (not `clipboard-write`, which the Copy buttons need) and keeps full
+  screen for the site's own clip, and
   `Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; form-action 'none'`. Only
   `frame-ancestors` needs the header; the other two also work from the page and are in both.
   `scripts/serve.mjs` sends the same headers for the browser tests, apart from
