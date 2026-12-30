@@ -260,7 +260,7 @@ export default function Features() {
               </li>
               <li>
                 <span>
-                  <b>In game, hover an item in your inventory and press Ctrl+D.</b> You get an answer and the reason:
+                  <b>In game, hover an item in your inventory and press Ctrl+B.</b> You get an answer and the reason:
                   Keep, Maybe or Skip, and in Path of Exile 1 also Craft. Ctrl+G shows what it
                   sells for.
                 </span>
