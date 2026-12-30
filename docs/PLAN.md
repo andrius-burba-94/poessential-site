@@ -13,7 +13,7 @@ offers the download.
 
 | Page | Address | Content | Design status |
 |---|---|---|---|
-| Home | `/` | One window, no scrolling on a computer: what the app is and for whom, a picture that moves through its five tools, the download. On a phone: headline, picture, "Send the link to my PC", then the rest | **Approved** (direction G; changed by decisions 55, 58 and 61) |
+| Home | `/` | One window, no scrolling on a computer: what the app is and for whom, a picture that moves through its six tools, the download. On a phone: headline, picture, "Send the link to my PC", then the rest | **Approved** (direction G; changed by decisions 55, 58 and 61) |
 | Features | `/features/` | A 15-second clip and how it works in three steps, the app's four answers, then every tool with a real picture | **Approved** (decisions 47 and 56) |
 | Download | `/download/` | Both files with version, date and size; install steps; the first item check; and, folded away, four answers about trust, what Linux needs, updates, the optional checksums, what the server logs, and contact | **Approved** (changed by decisions 60 and 64) |
 | Not found | `/404.html` | Short message and a link home | Follows the system; no approval needed |

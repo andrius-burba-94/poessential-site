@@ -35,19 +35,21 @@ does not touch, and who gets the correct installer with a checksum they can veri
 
 ## Positioning
 
-From the app repository as updated on 21 December 2026 (repository description, README and the app's
-own PRODUCT.md), which the owner said is what the application actually does:
+From the app repository (repository description, README and the app's own PRODUCT.md; last compared
+with version 0.10.0 on 30 December 2026):
 
 - One line: "Helps you follow your build guide while you play."
 - Longer: "Helps you follow a build guide in Path of Exile 1 and 2, with the numbers from Path of
   Building. Check any item with one hotkey, compare your passive tree with the guide's, see why your
   character is weaker than the guide and what a patch changed for your build, and get a loot filter
   for it. Windows and Linux."
-- Its core is "keep or skip?" for any item with one hotkey (Keep, Craft, Maybe or Skip). Around
-  that sit the planning tools: item targets with trade search, the passive tree, the guide gap,
-  patch impact and the loot filter.
+- Its core is "keep or skip?" for any item with one hotkey (Keep, Craft, Maybe or Skip). A second
+  hotkey shows what an item sells for. Around that sit the planning tools: item targets with trade
+  search, the passive tree, the guide gap, patch impact and the loot filter.
 - One item copy (Ctrl+C) per key press, and no memory reading. The site says so and links to Grinding
-  Gear Games' rules for tools, but never says that the app follows them (decision 62).
+  Gear Games' rules for tools, but never says that the app follows them (decision 62). The price
+  check's live search uses trade site addresses those rules are against; the site says so, and that it
+  can be switched off (decision 69).
 
 The website never introduces it as "an item checker". The website's own position: it says only
 what the repository can back up.
@@ -90,6 +92,7 @@ what the repository can back up.
   on the website. No GGG logos, no game artwork, nothing that looks official.
 - **Required note:** "This product isn't affiliated with or endorsed by Grinding Gear Games in any
   way." Never use GGG logos or official-looking branding.
+- **Prices:** listings are asking prices, never what an item is "worth" (the app's own rule).
 - **Terms:** the four verdicts are Keep, Craft, Maybe and Skip. Game terms follow Path of Exile
   (prefix, suffix, tier, DPS, EHP, loadout).
 

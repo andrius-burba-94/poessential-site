@@ -361,6 +361,56 @@
   color: var(--text-muted);
 }
 
+/* The price check: three pictures across the page, each with what it shows. */
+.prices {
+  grid-area: shot;
+}
+
+.prices ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px clamp(24px, 2.6vw, 46px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prices img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.prices li p {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.prices b {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.prices ul + p {
+  margin: 20px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.points a {
+  text-underline-offset: 3px;
+}
+
+/* The three are not quite as tall as each other: the words under them still start on one line. */
+@media (min-width: 1101px) {
+  .prices li > div {
+    aspect-ratio: 1440 / 1482;
+  }
+}
+
 /* One tool: the picture on one side, the words on the other, sides alternating. */
 .tool {
   display: grid;
@@ -621,6 +671,22 @@
   .tool.wide .points {
     max-width: none;
   }
+
+  /* One under the other, each beside its words. */
+  .prices ul {
+    grid-template-columns: 1fr;
+  }
+
+  .prices li {
+    display: grid;
+    grid-template-columns: 44vw minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--gap);
+  }
+
+  .prices li p {
+    margin: 0;
+  }
 }
 
 @media (max-width: 900px) {
@@ -731,6 +797,13 @@
     font-size: 15px;
   }
 
+  .prices li {
+    display: block;
+  }
+
+  .prices li p {
+    margin-top: 8px;
+  }
 
   .tool {
     row-gap: 18px;

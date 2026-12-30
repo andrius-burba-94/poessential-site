@@ -207,50 +207,67 @@
     visibility 0s 0.45s;
 }
 
-.view[hidden] {
-  display: none;
-}
-
 .view[data-shown] {
   opacity: 1;
   visibility: visible;
   transition: opacity 0.45s var(--ease-out);
 }
 
-/* The item check: the Keep panel, with the Skip panel tucked behind it. */
-.view.check {
+/* The item check and the price check: one panel, with a second tucked behind it. */
+.view.pair {
   display: block;
 }
 
-.check picture {
+/* Wins over every kind above: a view on display downloads its picture, and one that arrives before the
+   page listens for it would never be shown. */
+.stage .view[hidden] {
+  display: none;
+}
+
+.pair picture {
   display: contents;
 }
 
-.keep,
-.skip {
+.front,
+.back {
   position: absolute;
   display: block;
+  height: auto;
+}
+
+.front {
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: calc(var(--panel-h) * var(--front));
+  filter: drop-shadow(0 36px 60px rgba(0, 0, 0, 0.75));
+}
+
+.back {
+  right: 0;
+  top: 14%;
+  z-index: 1;
+  width: calc(var(--panel-h) * 0.6038);
+  filter: brightness(0.55) drop-shadow(0 30px 50px rgba(0, 0, 0, 0.7));
+}
+
+.check {
+  --front: 0.6764;
+}
+
+.price {
+  --front: 0.6341;
+}
+
+/* The page opens with the item check. */
+.check .front,
+.check .back {
   animation: rise 0.9s var(--ease-out) backwards;
   /* Own compositor layer from the start, so the rise does not cost a main-thread task. */
   will-change: transform, opacity;
 }
 
-.keep {
-  left: 0;
-  top: 0;
-  z-index: 2;
-  width: calc(var(--panel-h) * 0.6764);
-  height: auto;
-  filter: drop-shadow(0 36px 60px rgba(0, 0, 0, 0.75));
-}
-
-.skip {
-  right: 0;
-  top: 14%;
-  z-index: 1;
-  width: calc(var(--panel-h) * 0.6038);
-  height: auto;
-  filter: brightness(0.55) drop-shadow(0 30px 50px rgba(0, 0, 0, 0.7));
+.check .back {
   animation-delay: 0.14s;
 }
 
@@ -265,12 +282,12 @@
 }
 
 /* The other pictures: as large as the place allows. --shape is width over height. */
-.view:not(.check) picture {
+.view:not(.pair) picture {
   display: block;
   width: calc(var(--panel-h) * min(1.0773, var(--shape)));
 }
 
-.view:not(.check) img {
+.view:not(.pair) img {
   display: block;
   width: 100%;
   height: auto;
@@ -281,7 +298,7 @@
 }
 
 .tree {
-  --shape: 1.0074;
+  --shape: 0.9692;
 }
 
 .gap {
@@ -293,7 +310,7 @@
 }
 
 .filter {
-  --shape: 1.2703;
+  --shape: 1.2241;
 }
 
 /* The tools under everything: a row of names that chooses the picture. */
@@ -312,7 +329,7 @@
 .tools {
   grid-row: 1 / span 2;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0 24px;
 }
 
@@ -445,6 +462,13 @@
   }
 }
 
+/* Narrow windows: room for each name on one line. */
+@media (max-width: 1100px) {
+  .tools {
+    gap: 0 14px;
+  }
+}
+
 /* On a big screen these names are far from their picture, and nothing else says what it shows. */
 @media (min-width: 1800px) {
   .tools b {
@@ -506,11 +530,11 @@
   .row {
     padding-bottom: 8px;
   }
-}
 
-@media (min-width: 701px) and (max-width: 900px) {
+  /* Six names in one line would be too narrow to read here. */
   .tools {
-    gap: 0 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px 24px;
   }
 }
 
@@ -563,25 +587,25 @@
   }
 
   .view,
-  .view.check {
+  .view.pair {
     display: block;
   }
 
-  .keep {
+  .front {
     position: static;
     width: 100%;
     filter: none;
   }
 
-  .skip {
+  .back {
     display: none;
   }
 
-  .view:not(.check) picture {
+  .view:not(.pair) picture {
     width: 100%;
   }
 
-  .view:not(.check) img {
+  .view:not(.pair) img {
     border-radius: 8px;
     box-shadow: none;
   }
@@ -742,8 +766,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .keep,
-  .skip,
+  .check .front,
+  .check .back,
   .clock {
     animation: none;
     will-change: auto;

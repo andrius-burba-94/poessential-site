@@ -4,7 +4,7 @@
 import type { Page } from "@playwright/test";
 import { DESKTOP, PHONE, expect, settle, sizeName, test } from "./support";
 
-const NAMES = ["Item check", "Passive tree", "Guide gap", "Patch impact", "Loot filter"];
+const NAMES = ["Item check", "Price check", "Passive tree", "Guide gap", "Patch impact", "Loot filter"];
 
 const chosen = (page: Page) => page.locator("[role='tab'][aria-selected='true'] b");
 const shownPicture = (page: Page) => page.locator("[role='tabpanel'][data-shown]");
@@ -28,7 +28,7 @@ const clockState = (page: Page) =>
   );
 
 for (const screen of [DESKTOP, PHONE]) {
-  test(`at ${sizeName(screen)} the picture goes through all five tools and back, and nothing else on the page moves`, async ({
+  test(`at ${sizeName(screen)} the picture goes through all six tools and back, and nothing else on the page moves`, async ({
     pageAt,
   }) => {
     const page = await pageAt(screen);
@@ -76,7 +76,10 @@ for (const screen of [DESKTOP, PHONE]) {
       await expect(page.locator(`#${await tab.getAttribute("aria-controls")}`)).toHaveAttribute("data-shown");
     }
     const later = files.filter((f) => !f.startsWith("panel-"));
-    expect(later.map((f) => f.split("-").slice(0, 2).join("-")), "one file for each tool").toEqual([
+    // On a computer the price check has a second panel behind the first.
+    expect(later.map((f) => f.split("-").slice(0, 2).join("-")), "the files of each tool").toEqual([
+      "price-unique",
+      ...(screen.mobile ? [] : ["price-exchange"]),
       "passive-tree",
       "guide-gap",
       "patch-impact",
@@ -99,8 +102,10 @@ test("a slow picture is waited for, and one that fails does not stop the others"
   await settle(page);
   await page.mouse.move(2, 2);
   await expect.poll(() => finishClock(page)).toBe(true);
+  await expect(page.locator("#picture-price")).toHaveAttribute("data-shown");
+  await expect.poll(() => finishClock(page)).toBe(true);
   await expect(chosen(page)).toHaveText("Passive tree");
-  await expect(page.locator("#picture-check"), "the last picture stays").toHaveAttribute("data-shown");
+  await expect(page.locator("#picture-price"), "the last picture stays").toHaveAttribute("data-shown");
   expect(await clockState(page), "the clock waits for the picture").toBe("none");
   release();
   await expect(page.locator("#picture-tree")).toHaveAttribute("data-shown");
@@ -178,9 +183,9 @@ test("the arrow keys, Home and End move between the tools", async ({ pageAt }) =
   await page.getByRole("tab", { selected: true }).focus();
   for (const [key, name] of [
     ["ArrowRight", NAMES[1]],
-    ["End", NAMES[4]],
+    ["End", NAMES[5]],
     ["ArrowRight", NAMES[0]],
-    ["ArrowLeft", NAMES[4]],
+    ["ArrowLeft", NAMES[5]],
     ["Home", NAMES[0]],
   ]) {
     await page.keyboard.press(key);

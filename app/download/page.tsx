@@ -161,8 +161,9 @@ export default function Download() {
           </li>
           <li>
             <div>
-              Hover an item in your inventory and press <b>Ctrl+D</b>. The answer opens next to it.
-              If another tool already uses Ctrl+D, change the hotkey in PoEssential&apos;s Settings.
+              Hover an item in your inventory and press <b>Ctrl+D</b>. The answer opens next to it.{" "}
+              <b>Ctrl+G</b> shows what it sells for. If another tool already uses one of these
+              hotkeys, change it in PoEssential&apos;s Settings.
             </div>
           </li>
         </ol>
@@ -178,10 +179,16 @@ export default function Download() {
           <div className={styles.foldColumn}>
             <FoldOut id="allowed" title="Is it allowed?">
               <p>
-                When you press the hotkey, PoEssential presses Ctrl+C in the game once, as you could
+                When you press a hotkey, PoEssential presses Ctrl+C in the game once, as you could
                 yourself, reads the item text the game copies, and puts back what you had copied
                 before. Nothing reads the game&apos;s memory. Whether that&apos;s allowed is for
                 Grinding Gear Games to say: <a href={GGG_POLICY}>their rules for tools</a>.
+              </p>
+              <p>
+                To find listings, the price check asks the official trade site at addresses that
+                Grinding Gear Games doesn&apos;t document for apps, and those rules are against using
+                them. It does so only when you price a unique or click Search. You can switch live
+                search off in Settings › Price check.
               </p>
             </FoldOut>
             <FoldOut id="unsigned" title="Why does Windows warn?">
@@ -194,18 +201,21 @@ export default function Download() {
             </FoldOut>
             <FoldOut id="on-my-pc" title="What does it do on my PC?">
               <p>
-                It checks which window is in front, so the hotkey works only in the game. It reads
+                It checks which window is in front, so the hotkeys work only in the game. It reads
                 the item you check, your builds and imported character in Path of Building and, if
                 you use them, your loot filters and the game&apos;s Build Planner guides. It never
-                changes your builds. A loot filter you create is saved with your other filters. It
-                never asks you to sign in.
+                changes your builds. A loot filter you create is saved with your other filters. While
+                you type a price check&apos;s minimum, the number keys, Backspace and Enter go to it
+                instead of the game. It never asks you to sign in.
               </p>
               <p>
                 The first time you start it for each game, it downloads its own copy of Path of
                 Building, so you don&apos;t need to install one. That takes about 70 MB for Path of
                 Exile 1 and 55 MB for Path of Exile 2. After that it goes online to load the guides
-                and builds you add by link, item and passive tree pictures and the trade site&apos;s
-                list of leagues, and to update itself and its copy of Path of Building.
+                and builds you add by link, item and passive tree pictures, the trade site&apos;s
+                list of leagues and the Currency Exchange&apos;s prices, and to update itself and its
+                copy of Path of Building. To find listings it sends the trade site the item&apos;s
+                name or type and the stats you ticked, without a login.
               </p>
             </FoldOut>
             <FoldOut id="maker" title="Who makes it?">
@@ -269,8 +279,9 @@ export default function Download() {
               </p>
               <h4>Contact</h4>
               <p>
-                Found a bug or have an idea? <a href={`${REPO}/issues`}>Open an issue</a> on GitHub.
-                For a security problem, please{" "}
+                Found a bug or have an idea? In the app, the buttons in Settings › About fill in a
+                GitHub issue for you. Or <a href={`${REPO}/issues`}>open an issue</a> yourself. For a
+                security problem, please{" "}
                 <a href={`${REPO}/security/advisories/new`}>report it privately</a>. For anything
                 else: <a href="mailto:contact@poessential.com">contact@poessential.com</a>
               </p>

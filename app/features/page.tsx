@@ -8,7 +8,7 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = pageMetadata(
   "PoEssential features for Path of Exile 1 and 2",
-  "What PoEssential does, for Path of Exile 1 and 2: the item check against your guide, your guide at a glance, item targets, the passive tree, guide gap, patch impact and the loot filter.",
+  "What PoEssential does, for Path of Exile 1 and 2: the item check against your guide, the price check, your guide at a glance, item targets, the passive tree, guide gap, patch impact and the loot filter.",
   "/features/",
 );
 
@@ -71,7 +71,7 @@ const TOOLS: Tool[] = [
     title: "Your guide at a glance",
     link: "Your guide",
     summary:
-      "The guide's gear, weapon sets, flasks, jewels and gems on one screen, laid out like your inventory. In Path of Exile 2, charms too.",
+      "The guide's gear, weapon sets, flasks, jewels and gems on one screen, laid out like your inventory. In Path of Exile 2 also charms, and the author's notes from Maxroll and Mobalytics guides.",
     points: [
       ["The right stage for your level.", "Many guides have stages, from early levelling to endgame. Click “Match my character's level” and PoEssential picks yours."],
       ["Guides stay up to date.", "Guides added from a link pick up the author's changes every few hours. For Maxroll and Mobalytics guides, click “Check for updates”. Your own edits stay."],
@@ -79,8 +79,8 @@ const TOOLS: Tool[] = [
     ],
     file: "main-window",
     window: { width: 2952, height: 2100 },
-    part: { width: 2022, height: 1669 },
-    phone: { width: 1616, height: 2224, widths: [480, 720, 1080, 1290, 1616] },
+    part: { width: 2022, height: 1719 },
+    phone: { width: 1616, height: 2280, widths: [480, 720, 1080, 1290, 1616] },
     alt: "The guide's gear for its Early maps stage, laid out like an inventory. The bow, helmet and gloves show how many stats the guide wants.",
   },
   {
@@ -89,13 +89,13 @@ const TOOLS: Tool[] = [
     summary: "Pick a slot and decide what counts as a good item there.",
     points: [
       ["Your rules, per slot.", "Must-have and nice-to-have stats, the base, or a specific unique."],
-      ["Shop for it on the trade site.", "Tick the stats and bases you want and click “Open the search”. PoEssential only opens the page; buying is up to you."],
+      ["Shop for it on the trade site.", "Click “Change” to pick the stats and bases, then “Open the trade site”. PoEssential only opens the page; buying is up to you."],
       ["Choose how strict the check is.", "Decide how close to the guide a roll has to be: as good as the guide's or better, or up to one or two tiers lower."],
     ],
     file: "item-targets",
-    window: { width: 2562, height: 2505 },
-    part: { width: 2007, height: 1479 },
-    phone: { width: 2112, height: 1336, widths: [480, 720, 1080, 1290, 2112] },
+    window: { width: 2562, height: 1761 },
+    part: { width: 1902, height: 1470 },
+    phone: { width: 2072, height: 952, widths: [480, 720, 1080, 1290, 2072] },
     alt: "Item targets for a bow: the stats that count, with the lowest roll for each, such as 155 percent Increased Physical Damage.",
   },
   {
@@ -108,10 +108,10 @@ const TOOLS: Tool[] = [
       ["Ready for Path of Exile 2 1.0.", "The 1.0 passive tree and the new Duelist and Shadow classes."],
     ],
     file: "passive-tree",
-    window: { width: 2922, height: 1416 },
-    part: { width: 1980, height: 1788 },
-    phone: { width: 1300, height: 1164, widths: [480, 720, 1080, 1300] },
-    alt: "The pointer is on Master of Life, a passive the guide has. Taking it adds 0.7 percent Effective HP and 10 life; with the 2 passives on the way, 2.4 percent DPS too.",
+    window: { width: 3156, height: 1659 },
+    part: { width: 1980, height: 2156 },
+    phone: { width: 1432, height: 1196, widths: [480, 720, 1080, 1290, 1432] },
+    alt: "The pointer is on Master of Cold Damage, a passive the guide has. Taking it adds 1.2 percent DPS, 0.7 percent Effective HP and 10 life; with the 2 passives on the way, 2.4 percent DPS and 2 percent Effective HP.",
     caption: "A made-up sample tree. The app shows your game's real passive tree.",
   },
   {
@@ -132,17 +132,17 @@ const TOOLS: Tool[] = [
   {
     id: "filter",
     title: "Loot filter",
-    summary: "Highlights your build's bases and uniques on top of the filter you already use.",
+    summary: "Makes your build's bases and uniques stand out, on top of NeverSink's filter (included) or the one you already use.",
     points: [
-      ["Preview your drops.", "See how your drops will look on the ground before you create the filter."],
-      ["Pick how they look.", "Choose the colours, label size, beam, minimap icon and sound for each kind of drop."],
+      ["See it before you create it.", "How your build's items will look when they drop, and which common drops your main filter shows and hides."],
+      ["Pick how they look.", "Choose what lights up, white, blue, rare or unique, and give each its own colours, label size, beam, minimap icon and sound."],
       ["Less clutter while levelling.", "Choose when white and blue items on your build's bases light up."],
     ],
     file: "loot-filter",
-    window: { width: 2952, height: 2244 },
-    part: { width: 1875, height: 1476 },
-    phone: { width: 1452, height: 2544, widths: [480, 720, 1080, 1290, 1452] },
-    alt: "The loot filter's preview of drops on the ground, with build uniques and build bases outlined.",
+    window: { width: 2952, height: 2637 },
+    part: { width: 1988, height: 1624 },
+    phone: { width: 1300, height: 1624, widths: [480, 720, 1080, 1300] },
+    alt: "The loot filter's picture of your build's items as they will drop: uniques and rares on the build's bases with a beam and an outlined label.",
   },
 ];
 
@@ -152,6 +152,13 @@ const ANSWERS = [
   ["craft", "Craft", "Nearly there: the crafting bench can add what's missing. Path of Exile 1 only.", "The same amulet in Path of Exile 1, for a guide that must have mana: Craft Mana to match the guide."],
   ["maybe", "Maybe", "Usable, but not a clear upgrade.", "The panel for a ring: Maybe, 2 of 4 guide stats, with full DPS up 1.2 percent and life down 12."],
   ["skip", "Skip", "Not worth keeping.", "The panel for gloves: Skip, only 1 of 3 guide stats, and fire resistance drops to 61 percent."],
+] as const;
+
+// The price check, on sample items.
+const PRICES = [
+  ["stats", 1482, "Rare and magic gear.", "Its best stats are ticked to start with. Change them if you like, then click Search.", "The price check for a ring: life, cast speed and fire resistance are ticked, each with its tier and a minimum to search for."],
+  ["listings", 1443, "The ten cheapest listings.", "From the official trade site, for the stats you ticked. For a unique they come up straight away.", "The ring's ten cheapest listings: asking prices from 5 exalted to 1 divine, each with its value in exalted and when it was listed."],
+  ["exchange", 1458, "Currency, gems and more.", "Items sold on the Currency Exchange show their average price in the last hour with trades, and how it moved over seven days.", "The price check for an uncut gem: an average price of 0.99 exalted, up 83 percent over 7 days, with a graph."],
 ] as const;
 
 function Shot({ tool }: { tool: Tool }) {
@@ -253,7 +260,8 @@ export default function Features() {
               <li>
                 <span>
                   <b>In game, hover an item in your inventory and press Ctrl+D.</b> You get an answer and the reason:
-                  Keep, Maybe or Skip, and in Path of Exile 1 also Craft.
+                  Keep, Maybe or Skip, and in Path of Exile 1 also Craft. Ctrl+G shows what it
+                  sells for.
                 </span>
               </li>
             </ol>
@@ -276,6 +284,7 @@ export default function Features() {
       {/* tabIndex: Firefox would otherwise stop at the line itself when it scrolls on a phone. */}
       <nav className={styles.jump} aria-label="On this page" tabIndex={-1}>
         <a href="#check">Item check</a>
+        <a href="#price">Price check</a>
         {TOOLS.map(({ id, title, link }) => (
           <a key={id} href={`#${id}`}>
             {link ?? title}
@@ -335,6 +344,53 @@ export default function Features() {
             or links.
           </p>
         </div>
+      </section>
+
+      <section className={`${styles.tool} ${styles.wide}`} aria-labelledby="price">
+        <div className={styles.head}>
+          <h2 id="price">Price check</h2>
+          <p className={styles.summary}>Hover an item and press Ctrl+G to see what it sells for.</p>
+        </div>
+        <div className={styles.prices}>
+          <ul>
+            {PRICES.map(([id, height, name, text, alt]) => (
+              <li key={id}>
+                <div>
+                  <img
+                    src={picture(`price/${id}-700`)}
+                    srcSet={srcset(`price/${id}`, [470, 700, 940, 1410])}
+                    sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1100px) 44vw, min(30vw, 516px)"
+                    width={1440}
+                    height={height}
+                    alt={alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <p>
+                  <b>{name}</b> {text}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p>
+            The prices are examples, from Path of Exile 2. In Path of Exile 1, other currencies are
+            compared in chaos instead of exalted.
+          </p>
+        </div>
+        <ul className={styles.points}>
+          <li>
+            <b>Asking prices, not sales.</b> Listings show what sellers ask, and the panel says so.
+          </li>
+          <li>
+            <b>Bases to craft on.</b> Price a rare or magic item for its base alone, at its item level
+            or higher.
+          </li>
+          <li>
+            <b>You can switch live search off.</b> It uses trade site addresses that Grinding Gear
+            Games doesn&apos;t document for apps. <a href="/download/#allowed">Is it allowed?</a>
+          </li>
+        </ul>
       </section>
 
       {TOOLS.map((tool, i) => (

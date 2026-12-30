@@ -11,9 +11,9 @@ import styles from "./page.module.css";
 // keyboard is on it, and never moves when the system asks for reduced motion. The gold line on the
 // chosen tool is the clock: its CSS animation running out is what moves the picture on.
 //
-// --panel-h in page.module.css is the picture's height. The Keep panel is 0.6764 of it wide, the
-// Skip panel 0.6038 and the other pictures at most 1.0773: the sizes below repeat those rules, so
-// change them together.
+// --panel-h in page.module.css is the picture's height. The item check and the price check show two
+// panels each, one behind the other; the shares of the height they are wide are here and there. The
+// other pictures are at most 1.0773 of it wide: sizes() repeats those rules, so change them together.
 const STACK = "(max-width: 900px), (max-width: 1279px) and (max-aspect-ratio: 1/1)";
 const PHONE = "(max-width: 700px)";
 const PHONE_SIZES = "calc(100vw - 40px)";
@@ -28,17 +28,39 @@ const sizes = (share: number) => {
   ].join(", ");
 };
 
-// Each alt text says only what the phone's version of the picture shows too.
+// Each alt text says only what the phone's version of the picture shows too. The panel behind is not
+// on a phone.
 const TOOLS = [
-  { id: "check", title: "Item check", text: "Keep, Maybe or Skip, and why." },
   {
-    id: "tree", title: "Passive tree", text: "Your tree beside the guide's. (Sample tree.)",
-    file: "features/passive-tree-home", width: 1636, height: 1624, widths: [480, 731, 1100, 1636],
-    phone: { file: "features/passive-tree-home-phone", width: 1636, height: 1080 },
-    alt: "The passive tree, with sample data: Master of Life, a passive the guide has. Taking it adds 0.7 percent Effective HP and 10 life.",
+    id: "check", title: "Item check", text: "Keep, Maybe or Skip, and why.",
+    front: {
+      file: "panel-keep", height: 2130, share: 0.6764, phone: { file: "panel-keep-phone", height: 990 },
+      alt: "The in-game panel, with sample data, for an amulet: Keep, 2 of 4 guide stats, with full DPS up 5.8 percent, life up 68 and EHP up 3.1 percent.",
+    },
+    back: {
+      file: "panel-skip", height: 1908, share: 0.6038,
+      alt: "Another, for gloves: Skip, only 1 of 3 guide stats, and fire resistance drops to 61 percent.",
+    },
   },
   {
-    id: "gap", title: "Guide gap", text: "Why you're weaker than the guide, and what to fix first.",
+    id: "price", title: "Price check", text: "What an item sells for. (Sample\u00a0prices.)",
+    front: {
+      file: "price-unique", height: 2271, share: 0.6341, phone: { file: "price-unique-phone", height: 1050 },
+      alt: "Price check, with sample data: an item's ten cheapest listings, with asking prices from 5 exalted.",
+    },
+    back: {
+      file: "price-exchange", height: 1458, share: 0.6038,
+      alt: "Another, for a gem: an average price of 0.99 exalted, up 83 percent over 7 days.",
+    },
+  },
+  {
+    id: "tree", title: "Passive tree", text: "Your tree beside the guide's. (Sample\u00a0tree.)",
+    file: "features/passive-tree-home", width: 1888, height: 1948, widths: [480, 731, 1100, 1636],
+    phone: { file: "features/passive-tree-home-phone", width: 1888, height: 1080 },
+    alt: "The passive tree, with sample data: Master of Cold Damage, a passive the guide has. Taking it adds 1.2 percent DPS, 0.7 percent Effective HP and 10 life.",
+  },
+  {
+    id: "gap", title: "Guide gap", text: "What to fix first to match the guide.",
     file: "features/guide-gap-crop", width: 2280, height: 1737, widths: [480, 731, 1100, 1462, 1875],
     phone: { file: "features/guide-gap-phone", width: 1812, height: 2376 },
     alt: "Guide gap, with sample data: matching the guide's off hand would more than double your damage.",
@@ -51,8 +73,8 @@ const TOOLS = [
   },
   {
     id: "filter", title: "Loot filter", text: "Highlights your build's bases and uniques.",
-    file: "features/loot-filter-crop", width: 1875, height: 1476, widths: [480, 731, 1100, 1462, 1875],
-    phone: { file: "features/loot-filter-home-phone", width: 1452, height: 992 },
+    file: "features/loot-filter-crop", width: 1988, height: 1624, widths: [480, 731, 1100, 1462, 1875],
+    phone: { file: "features/loot-filter-home-phone", width: 1300, height: 896 },
     alt: "The loot filter's preview, with sample data: drops on the ground, with your build's uniques and bases outlined.",
   },
 ] as const;
@@ -111,6 +133,13 @@ export function Showcase({ children, actions }: Props) {
   const next = (tool + 1) % TOOLS.length;
   // The clock starts only once the chosen tool's picture is there, so a slow one is not skipped.
   const running = playing && scripts && shown === tool;
+  // Of two panels, the last to come; not one a phone leaves out.
+  const arrived = (i: number) => (event: React.SyntheticEvent<HTMLImageElement>) => {
+    const images = event.currentTarget.closest("[role='tabpanel']")!.querySelectorAll("img");
+    if ([...images].every((img) => img.complete || img.getClientRects().length === 0)) {
+      dispatch({ type: "arrived", tool: i });
+    }
+  };
 
   // The next picture is fetched halfway, so it is there when its turn comes.
   useEffect(() => {
@@ -153,41 +182,45 @@ export function Showcase({ children, actions }: Props) {
               id={`picture-${t.id}`}
               role="tabpanel"
               aria-labelledby={`name-${t.id}`}
-              className={`${styles.view} ${styles[t.id]}`}
+              className={`${styles.view} ${"front" in t ? styles.pair : ""} ${styles[t.id]}`}
               data-shown={shown === i || undefined}
               // Not displayed, so its lazy picture is not downloaded.
               hidden={!wanted.includes(i)}
             >
-              {!("file" in t) ? (
+              {"front" in t ? (
                 <>
                   <picture>
                     <source
                       media={PHONE}
-                      srcSet={srcset("panel-keep-phone", PHONE_WIDTHS)}
+                      srcSet={srcset(t.front.phone.file, PHONE_WIDTHS)}
                       sizes={PHONE_SIZES}
                       width={1440}
-                      height={990}
+                      height={t.front.phone.height}
                     />
                     <img
-                      className={styles.keep}
-                      src={picture("panel-keep-940")}
-                      srcSet={srcset("panel-keep", PANEL_WIDTHS)}
-                      sizes={sizes(0.6764)}
+                      className={styles.front}
+                      src={picture(`${t.front.file}-940`)}
+                      srcSet={srcset(t.front.file, PANEL_WIDTHS)}
+                      sizes={sizes(t.front.share)}
                       width={1440}
-                      height={2130}
-                      alt="The in-game panel, with sample data, for an amulet: Keep, 2 of 4 guide stats, with full DPS up 5.8 percent, life up 68 and EHP up 3.1 percent."
-                      fetchPriority="high"
-                      decoding="async"
+                      height={t.front.height}
+                      alt={t.front.alt}
+                      // The first picture comes with the page.
+                      {...(i === 0
+                        ? { fetchPriority: "high", decoding: "async" }
+                        : { loading: "lazy", onLoad: arrived(i), onError: arrived(i) })}
                     />
                   </picture>
                   <img
-                    className={styles.skip}
-                    src={picture("panel-skip-940")}
-                    srcSet={srcset("panel-skip", PANEL_WIDTHS)}
-                    sizes={sizes(0.6038)}
+                    className={styles.back}
+                    src={picture(`${t.back.file}-940`)}
+                    srcSet={srcset(t.back.file, PANEL_WIDTHS)}
+                    sizes={sizes(t.back.share)}
                     width={1440}
-                    height={1908}
-                    alt="Another, for gloves: Skip, only 1 of 3 guide stats, and fire resistance drops to 61 percent."
+                    height={t.back.height}
+                    alt={t.back.alt}
+                    onLoad={arrived(i)}
+                    onError={arrived(i)}
                     loading="lazy"
                     decoding="async"
                   />
@@ -209,8 +242,8 @@ export function Showcase({ children, actions }: Props) {
                     height={t.height}
                     alt={t.alt}
                     loading="lazy"
-                    onLoad={() => dispatch({ type: "arrived", tool: i })}
-                    onError={() => dispatch({ type: "arrived", tool: i })}
+                    onLoad={arrived(i)}
+                    onError={arrived(i)}
                   />
                 </picture>
               )}

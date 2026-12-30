@@ -88,7 +88,9 @@ spacing needs more room than there is.
   Skip panel, 0.6038 wide, 14% lower, at the right edge, darkened with `brightness(.55)`. The other
   pictures are one part of a window each, as large as the place allows, with 10px corners and a thin
   line. All have a soft dark shadow, no coloured glow.
-- Row of tools: a hairline, then five names with a short text, and the link "See how they work". A
+- Price check, the second picture: two panels in the same way, the listings of a unique (0.6341) in
+  front of an exchange price.
+- Row of tools: a hairline, then six names with a short text, and the link "See how they work". A
   name chooses its picture. The chosen one is gold, with a gold line on the hairline. Pause sits at
   its right end, above the link.
 - Buttons are 54px tall with 11px corners (48px in windows up to 680px tall). The main button is
@@ -138,9 +140,11 @@ the download right under it.
   [`capture-panels.mjs`](../design/tools/capture-panels.mjs) makes the four answers,
   [`capture-features.mjs`](../design/tools/capture-features.mjs) the windows, and
   [`convert-pictures.mjs`](../design/tools/convert-pictures.mjs) the site's WebP files, downscaled
-  only. The header of each says how to run it. The set on the site is from app version 0.9.28.
+  only. The header of each says how to run it. The set on the site is from app version 0.10.0.
 - The answers in the panels come from the app's own rules, so a sample can't say something the app
-  would not. The samples suit both games, except Craft, which says it is for Path of Exile 1. The
+  would not; so do the stats ticked in the price check. The samples suit both games, except Craft,
+  which says it is for Path of Exile 1, and the price check, which says its prices are from Path of
+  Exile 2. Sample prices are always called examples or samples in the words beside them. The
   sample guide names no creator, and trade searches are in the Standard league.
 - Each window has up to three versions: the whole window, which "Enlarge" also opens; one part of it,
   for places where the whole would be too small to read (`-crop`, `-home`, `-wide`); and a tighter part
@@ -172,9 +176,9 @@ Use these as written unless the app repository changes.
 - Fine print, line 2: "Windows may warn about the unsigned installer: what to click". After the
   Windows download is pressed: "If Windows warns you, click More info, then Run anyway. All the steps".
   On a touch phone this line is right under the two downloads, so the answer to a press is in view.
-- Tools: Item check, "Keep, Maybe or Skip, and why." Passive tree, "Your tree beside the guide's.
-  (Sample tree.)" Guide gap, "Why you're weaker than the guide, and what to fix
-  first." Patch impact, "What a game update changed for your build." Loot filter, "Highlights your
+- Tools: Item check, "Keep, Maybe or Skip, and why." Price check, "What an item sells for. (Sample
+  prices.)" Passive tree, "Your tree beside the guide's. (Sample tree.)" Guide gap, "What to fix
+  first to match the guide." Patch impact, "What a game update changed for your build." Loot filter, "Highlights your
   build's bases and uniques."
 - Footer: the Grinding Gear Games sentence, "MIT License", "Privacy and contact".
 
@@ -185,8 +189,8 @@ page still needs a rendered mockup checked at 2000x1170 and 1440x900 and the own
 
 - **Features.** First screen: heading, the way to the downloads and How it works on the left, the
   clip on the right under the warm light. Then a row of links to each section, the item check with
-  the app's four answers and what each means, Patch impact across the page, and the other tools as
-  alternating rows. On a computer the top bar stays in view on this page; on a phone the section
+  the app's four answers and what each means, the price check and Patch impact across the page, and
+  the other tools as alternating rows. On a computer the top bar stays in view on this page; on a phone the section
   links do.
 - **Download.** The two buttons beside the heading, each with one line of details; after a press a
   line under them says what comes next; the install steps for each system; the three steps to a
