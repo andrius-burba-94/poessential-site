@@ -43,7 +43,7 @@ for (const screen of SCREENS) {
       await expect(page.locator(`#${id}`)).toHaveAttribute("data-shown");
       panels.push(...(await page.evaluate(measure)));
     }
-    expect(panels.length, "pictures shown").toBeGreaterThanOrEqual(5);
+    expect(panels.length, "pictures shown").toBeGreaterThanOrEqual(6);
     for (const panel of panels) {
       expect(panel.fileWidth, `${panel.file} for ${panel.needed.toFixed(1)} screen pixels`)
         .toBeGreaterThanOrEqual(panel.needed - 0.5); // half a pixel for rounding
