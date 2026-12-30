@@ -45,7 +45,7 @@ const TOOLS = [
   {
     id: "price", title: "Price check", text: "What an item sells for. (Sample\u00a0prices.)",
     front: {
-      file: "price-unique", height: 2271, share: 0.6341, phone: { file: "price-unique-phone", height: 1050 },
+      file: "price-unique", height: 2397, share: 0.6008, phone: { file: "price-unique-phone", height: 1050 },
       alt: "Price check, with sample data: an item's ten cheapest listings, with asking prices from 5 exalted.",
     },
     back: {
@@ -55,8 +55,8 @@ const TOOLS = [
   },
   {
     id: "tree", title: "Passive tree", text: "Your tree beside the guide's. (Sample\u00a0tree.)",
-    file: "features/passive-tree-home", width: 1888, height: 1948, widths: [480, 731, 1100, 1636],
-    phone: { file: "features/passive-tree-home-phone", width: 1888, height: 1080 },
+    file: "features/passive-tree-crop", width: 1920, height: 1976, widths: [480, 731, 1100, 1462, 1875],
+    phone: { file: "features/passive-tree-home-phone", width: 1920, height: 1368 },
     alt: "The passive tree, with sample data: Master of Cold Damage, a passive the guide has. Taking it adds 1.2 percent DPS, 0.7 percent Effective HP and 10 life.",
   },
   {

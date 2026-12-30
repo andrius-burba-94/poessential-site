@@ -405,7 +405,7 @@
 }
 
 /* The three are not quite as tall as each other: the words under them still start on one line. */
-@media (min-width: 1101px) {
+@media (min-width: 701px) {
   .prices li > div {
     aspect-ratio: 1440 / 1482;
   }
@@ -672,20 +672,18 @@
     max-width: none;
   }
 
-  /* One under the other, each beside its words. */
+  /* Two side by side, and the third under them, beside its words. */
   .prices ul {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
   }
 
-  .prices li {
+  .prices li:last-child {
+    grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: 44vw minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
-    column-gap: var(--gap);
-  }
-
-  .prices li p {
-    margin: 0;
+    column-gap: 32px;
   }
 }
 
@@ -797,7 +795,11 @@
     font-size: 15px;
   }
 
-  .prices li {
+  .prices ul {
+    grid-template-columns: 1fr;
+  }
+
+  .prices li:last-child {
     display: block;
   }
 

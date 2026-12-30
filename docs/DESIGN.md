@@ -88,7 +88,7 @@ spacing needs more room than there is.
   Skip panel, 0.6038 wide, 14% lower, at the right edge, darkened with `brightness(.55)`. The other
   pictures are one part of a window each, as large as the place allows, with 10px corners and a thin
   line. All have a soft dark shadow, no coloured glow.
-- Price check, the second picture: two panels in the same way, the listings of a unique (0.6341) in
+- Price check, the second picture: two panels in the same way, the listings of a unique (0.6008) in
   front of an exchange price.
 - Row of tools: a hairline, then six names with a short text, and the link "See how they work". A
   name chooses its picture. The chosen one is gold, with a gold line on the hairline. Pause sits at
@@ -147,7 +147,7 @@ the download right under it.
   Exile 2. Sample prices are always called examples or samples in the words beside them. The
   sample guide names no creator, and trade searches are in the Standard league.
 - Each window has up to three versions: the whole window, which "Enlarge" also opens; one part of it,
-  for places where the whole would be too small to read (`-crop`, `-home`, `-wide`); and a tighter part
+  for places where the whole would be too small to read (`-crop`, `-wide`); and a tighter part
   for phones up to 520px wide (`-phone`).
 - Never show a picture larger than its file, up to a screen density of 2 on a computer and 3 on a
   phone. The browser tests check every picture at every width where it changes.

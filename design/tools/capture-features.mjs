@@ -7,7 +7,7 @@
 //
 // The app repository ships a design preview that serves its real interface with sample data:
 //
-//   git clone https://github.com/andrius-burba-94/PoEssential.git
+//   git clone --branch v0.10.0 https://github.com/andrius-burba-94/PoEssential.git
 //   cd PoEssential/overlay
 //   PORT=5199 node scripts/serve-renderer.mjs
 //
@@ -18,7 +18,8 @@
 // Then, in another terminal, with Chrome installed:
 //
 //   npm install --no-save puppeteer-core@26.1.0
-//   (in PoEssential/overlay, for the loot filter: npm install && npm run build)
+//   (for the loot filter, in PoEssential/importer, then in PoEssential/overlay:
+//   npm ci --ignore-scripts && npm run build)
 //   node capture-features.mjs <output folder> [port] [phone scale] [name,name...]
 //
 // Port: the preview's, 5199 by default. Phone scale: the device scale of the "-phone" crops, 4 by
@@ -50,7 +51,7 @@ const base = `http://127.0.0.1:${Number(portArg) || 5199}/`;
 const SCALE = 3;
 const PHONE_SCALE = Number(phoneScaleArg) || 4;
 /** Shown larger than the rest, so drawn at the phone scale too. */
-const LARGE = ["home-passive-tree", "crop-passive-tree", "crop-patch-wide", "crop-loot-filter"];
+const LARGE = ["crop-passive-tree", "crop-patch-wide", "crop-loot-filter"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const executablePath = [
@@ -141,7 +142,7 @@ const headline = (page) => page.evaluate(() => [...document.querySelectorAll("h1
 const jobs = {
   async "main-window"(page) {
     await open(page, "settings.html", 1000, 900);
-    await shot(page, "main-window", 8, 62, 992, 762);
+    await shot(page, "main-window", 8, 62, 992, (await footTop(page)) - 4);
     // Phone: the guide's gear, cut in the gap between the Helmet and the Amulet.
     const gear = await rect(page, "#home-grid");
     await shot(page, "main-window-phone", 12, gear.y - 2, 416, 762);
@@ -159,14 +160,14 @@ const jobs = {
     await shot(page, "item-targets-phone", 362, first - 40, 880, last + 6);
   },
   async "passive-tree"(page) {
-    // Wide enough for the passive, its name and its tooltip to fit between the buttons and "Your numbers".
-    await open(page, "settings.html#tree", 1400, 820);
+    await open(page, "settings.html#tree", 1160, 820);
     await sleep(2500);
     await clickText(page, "#tree-root .seg-btn", "Your tree");
     await sleep(1500);
     await page.evaluate(() => document.querySelector("#tree-root .tree-other input")?.click());
     await sleep(1500);
     // A passive the guide has, two steps from yours, so the tooltip shows the passives on the way.
+    // The pointer rests on its lowest point, so that the tooltip leaves its name on the tree readable.
     const found = await page.evaluate(async () => {
       const canvas = document.querySelector("#tree-root canvas");
       const box = canvas.getBoundingClientRect();
@@ -174,9 +175,7 @@ const jobs = {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const seen = new Set();
       const hud = document.querySelector("#tree-root .tree-hud").getBoundingClientRect();
-      // Far enough right for the pictures, which start between the tree's buttons and its search, to show the passive too.
-      const left = document.querySelector("#tree-root .tree-search").getBoundingClientRect().x + 70;
-      for (let y = box.top + 140; y < box.bottom - 250; y += 7) for (let x = left; x < hud.left - 330; x += 7) {
+      for (let y = box.top + 140; y < box.bottom - 250; y += 7) for (let x = box.left + 200; x < hud.left - 330; x += 7) {
         fire("pointermove", x, y);
         if (canvas.style.cursor !== "pointer") continue;
         const tip = document.querySelector(".tree-tip");
@@ -186,7 +185,13 @@ const jobs = {
         seen.add(x + "," + y);
         await sleep(450);
         const t = tip.textContent;
-        if (/With the 2 passives on the way/.test(t) && /The guide has this passive/.test(t) && /DPS \+/.test(t) && !/Calculating/.test(t)) return { x, y, name, t: t.slice(0, 260) };
+        if (/With the 2 passives on the way/.test(t) && /The guide has this passive/.test(t) && /DPS \+/.test(t) && !/Calculating/.test(t)) {
+          let low = y;
+          do fire("pointermove", x, ++low);
+          while (canvas.style.cursor === "pointer" && document.querySelector(".tree-tip-name")?.textContent === name && low < y + 40);
+          fire("pointermove", x, low - 1);
+          return { x, y: low - 1, name, t: t.slice(0, 260) };
+        }
       }
       return null;
     });
@@ -196,19 +201,17 @@ const jobs = {
     const tip = await rect(page, ".tree-tip");
     const hud = await rect(page, "#tree-root .tree-hud");
     const bar = await rect(page, "#tree-root .tree-other");
-    const seg = await page.evaluate(() => Math.max(...[...document.querySelectorAll("#tree-root .seg-btn")].slice(0, 3).map((e) => e.getBoundingClientRect().right)));
     const srch = await rect(page, "#tree-root .tree-search");
-    const top = Math.min(bar.y, tip.y) - 18;
-    // Ends just after the Your numbers panel.
-    await shot(page, "passive-tree", (seg + srch.x) / 2, top, hud.r + 10, Math.max(tip.b, hud.b) + 28);
-    // From the tooltip's top edge: the passive's name on the tree, just above it, would be cut.
+    const app = await rect(page, "#tree-root");
+    // The tree's own buttons, the tree and "Your numbers".
+    await shot(page, "passive-tree", app.x, Math.min(bar.y, hud.y) - 14, hud.r + 12, Math.max(tip.b, hud.b) + 28);
+    // Phone, from the tooltip's top edge: the passive's name on the tree, just above it, would be cut.
     await shot(page, "passive-tree-phone", tip.x - 14, tip.y - 1, tip.r + 14, tip.b + 14);
-    // The tree with its tooltip, without the empty part and "Your numbers".
-    await shot(page, "crop-passive-tree", (seg + srch.x) / 2, top, (seg + srch.x) / 2 + 495, Math.max(top + 447, tip.b + 14));
-    // Home: the tree around the tooltip, under the toolbar and left of the empty part.
-    await shot(page, "home-passive-tree", (seg + srch.x) / 2, srch.b + 12, tip.r + 40, Math.max(tip.b, hud.b) + 28);
-    // The same on a phone, from just above the tooltip to under "Allocating it".
-    await shot(page, "home-passive-tree-phone", (seg + srch.x) / 2, tip.y - 34, tip.r + 40, tip.y + 236);
+    // The passive, its name and its tooltip, under the buttons.
+    const [left, right] = [found.x - 92, tip.r + 40];
+    await shot(page, "crop-passive-tree", left, srch.b + 12, right, tip.b + 28);
+    // Home on a phone: from just above the tooltip.
+    await shot(page, "home-passive-tree-phone", left, tip.y - 34, right, tip.y + 308);
   },
   async "guide-gap"(page) {
     await open(page, "gap.html", 1080, 980);

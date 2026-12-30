@@ -93,7 +93,7 @@ test("a slow picture is waited for, and one that fails does not stop the others"
   const page = await pageAt(DESKTOP);
   let release = () => {};
   const held = new Promise<void>((done) => (release = done));
-  await page.route("**/passive-tree-home-*", async (route) => {
+  await page.route("**/passive-tree-crop-*", async (route) => {
     await held;
     await route.continue();
   });

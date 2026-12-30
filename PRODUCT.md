@@ -48,8 +48,8 @@ with version 0.10.0 on 30 December 2026):
   search, the passive tree, the guide gap, patch impact and the loot filter.
 - One item copy (Ctrl+C) per key press, and no memory reading. The site says so and links to Grinding
   Gear Games' rules for tools, but never says that the app follows them (decision 62). The price
-  check's live search uses trade site addresses those rules are against; the site says so, and that it
-  can be switched off (decision 69).
+  check's live search uses trade site addresses that aren't documented for apps; the site says what
+  the rules say about that, and that it can be switched off (decision 69).
 
 The website never introduces it as "an item checker". The website's own position: it says only
 what the repository can back up.

@@ -30,13 +30,12 @@ const jobs = [
     [`panel-${n}`, `answers/${n}`, [470, 700, 940, 1410], 90, { bottom: 807 }],
     [`panel-${n}`, `answers/${n}-phone`, PHONE, 80, { top: 208, bottom: 807 }],
   ]),
-  // The price check. Home shows two whole panels, and on a phone the first one's listings.
+  // The price check. Home shows two whole panels, and on a phone the first one's listings; Features the
+  // second panel too, a ring's stats before the search, and its listings after it.
   ...["unique", "exchange"].map((n) => [`price-${n}`, `price-${n}`, [470, 700, 940, 1050, 1410], 90]),
-  ["price-unique", "price-unique-phone", PHONE, 88, { top: 983, bottom: 2033 }],
-  // Features: the stats of a ring, its listings, and an exchange price, about as tall as each other.
-  ["price-gear", "price/stats", [470, 700, 940, 1410], 90, { bottom: 1482 }],
+  ["price-unique", "price-unique-phone", PHONE, 88, { top: 1110, bottom: 2160 }],
+  ["price-stats", "price/stats", [470, 700, 940, 1410], 90, { bottom: 1482 }],
   ["price-gear", "price/listings", [470, 700, 940, 1410], 90, { top: 1326 }],
-  ["price-exchange", "price/exchange", [470, 700, 940, 1410], 90],
   // The whole windows. (Patch impact is shown in one version, across the page.)
   ...["main-window", "item-targets", "passive-tree", "guide-gap", "loot-filter"].map((n) => [n, `features/${n}`, [960, 1280, 1600, 2048], 90]),
   ...[["main-window", 1616], ["item-targets", 2072], ["passive-tree", 1432], ["guide-gap", 1812], ["patch-impact", 1812], ["loot-filter", 1300]].map(([n, whole]) => [`${n}-phone`, `features/${n}-phone`, [...PHONE.filter((w) => w + 10 < whole), whole], 80]),
@@ -45,9 +44,8 @@ const jobs = [
   ["crop-patch-impact", "features/patch-impact-crop", PART, 90],
   ["crop-patch-wide", "features/patch-impact-wide", [...PART, 2640, 3520], 88],
   // The guide's gear, without the panels beside it.
-  ["main-window", "features/main-window-crop", PART, 90, { top: 381, right: 2022 }],
+  ["main-window", "features/main-window-crop", PART, 90, { top: 381, right: 2022, bottom: 2100 }],
   ["crop-passive-tree", "features/passive-tree-crop", PART, 90],
-  ["home-passive-tree", "features/passive-tree-home", [480, 731, 1100, 1636], 90],
   ["home-passive-tree-phone", "features/passive-tree-home-phone", PHONE, 82],
   ["home-loot-filter-phone", "features/loot-filter-home-phone", PHONE, 82],
   ["crop-loot-filter", "features/loot-filter-crop", PART, 90],

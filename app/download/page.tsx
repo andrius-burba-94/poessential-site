@@ -186,9 +186,10 @@ export default function Download() {
               </p>
               <p>
                 To find listings, the price check asks the official trade site at addresses that
-                Grinding Gear Games doesn&apos;t document for apps, and those rules are against using
-                them. It does so only when you price a unique or click Search. You can switch live
-                search off in Settings › Price check.
+                Grinding Gear Games doesn&apos;t document for apps. Its rules say that
+                reverse-engineering such addresses is against the Terms of Use. The app does this only
+                when you price a unique or start a search, and you can switch live search off in
+                Settings › Price check. The list of leagues comes from such an address too.
               </p>
             </FoldOut>
             <FoldOut id="unsigned" title="Why does Windows warn?">
@@ -204,9 +205,10 @@ export default function Download() {
                 It checks which window is in front, so the hotkeys work only in the game. It reads
                 the item you check, your builds and imported character in Path of Building and, if
                 you use them, your loot filters and the game&apos;s Build Planner guides. It never
-                changes your builds. A loot filter you create is saved with your other filters. While
-                you type a price check&apos;s minimum, the number keys, Backspace and Enter go to it
-                instead of the game. It never asks you to sign in.
+                changes your builds. A loot filter you create is saved with your other filters. It
+                never asks you to sign in. While you type a minimum in the price check, the number
+                keys, full stop, comma, Backspace and Enter go to it instead of the game, until you
+                press Enter or Esc or move the mouse away.
               </p>
               <p>
                 The first time you start it for each game, it downloads its own copy of Path of
@@ -215,7 +217,8 @@ export default function Download() {
                 and builds you add by link, item and passive tree pictures, the trade site&apos;s
                 list of leagues and the Currency Exchange&apos;s prices, and to update itself and its
                 copy of Path of Building. To find listings it sends the trade site the item&apos;s
-                name or type and the stats you ticked, without a login.
+                name or type, its rarity and state (such as corrupted), the stats you ticked with
+                their minimums, and your league and search choices, without a login.
               </p>
             </FoldOut>
             <FoldOut id="maker" title="Who makes it?">
@@ -279,9 +282,9 @@ export default function Download() {
               </p>
               <h4>Contact</h4>
               <p>
-                Found a bug or have an idea? In the app, the buttons in Settings › About fill in a
-                GitHub issue for you. Or <a href={`${REPO}/issues`}>open an issue</a> yourself. For a
-                security problem, please{" "}
+                Found a bug or have an idea? The buttons in the app&apos;s Settings › About open a
+                GitHub issue with the details filled in, or you can{" "}
+                <a href={`${REPO}/issues`}>open an issue</a> yourself. For a security problem, please{" "}
                 <a href={`${REPO}/security/advisories/new`}>report it privately</a>. For anything
                 else: <a href="mailto:contact@poessential.com">contact@poessential.com</a>
               </p>

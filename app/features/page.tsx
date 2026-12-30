@@ -78,7 +78,7 @@ const TOOLS: Tool[] = [
       ["More than one character.", "Add your main, an alt and a friend's build, and switch between them."],
     ],
     file: "main-window",
-    window: { width: 2952, height: 2100 },
+    window: { width: 2952, height: 2403 },
     part: { width: 2022, height: 1719 },
     phone: { width: 1616, height: 2280, widths: [480, 720, 1080, 1290, 1616] },
     alt: "The guide's gear for its Early maps stage, laid out like an inventory. The bow, helmet and gloves show how many stats the guide wants.",
@@ -108,8 +108,8 @@ const TOOLS: Tool[] = [
       ["Ready for Path of Exile 2 1.0.", "The 1.0 passive tree and the new Duelist and Shadow classes."],
     ],
     file: "passive-tree",
-    window: { width: 3156, height: 1659 },
-    part: { width: 1980, height: 2156 },
+    window: { width: 3366, height: 1668 },
+    part: { width: 1920, height: 1976 },
     phone: { width: 1432, height: 1196, widths: [480, 720, 1080, 1290, 1432] },
     alt: "The pointer is on Master of Cold Damage, a passive the guide has. Taking it adds 1.2 percent DPS, 0.7 percent Effective HP and 10 life; with the 2 passives on the way, 2.4 percent DPS and 2 percent Effective HP.",
     caption: "A made-up sample tree. The app shows your game's real passive tree.",
@@ -135,7 +135,7 @@ const TOOLS: Tool[] = [
     summary: "Makes your build's bases and uniques stand out, on top of NeverSink's filter (included) or the one you already use.",
     points: [
       ["See it before you create it.", "How your build's items will look when they drop, and which common drops your main filter shows and hides."],
-      ["Pick how they look.", "Choose what lights up, white, blue, rare or unique, and give each its own colours, label size, beam, minimap icon and sound."],
+      ["Pick how they look.", "Choose whether white, blue, rare and unique items light up, and give each its own colours, label size, beam, minimap icon and sound."],
       ["Less clutter while levelling.", "Choose when white and blue items on your build's bases light up."],
     ],
     file: "loot-filter",
@@ -156,9 +156,9 @@ const ANSWERS = [
 
 // The price check, on sample items.
 const PRICES = [
-  ["stats", 1482, "Rare and magic gear.", "Its best stats are ticked to start with. Change them if you like, then click Search.", "The price check for a ring: life, cast speed and fire resistance are ticked, each with its tier and a minimum to search for."],
-  ["listings", 1443, "The ten cheapest listings.", "From the official trade site, for the stats you ticked. For a unique they come up straight away.", "The ring's ten cheapest listings: asking prices from 5 exalted to 1 divine, each with its value in exalted and when it was listed."],
-  ["exchange", 1458, "Currency, gems and more.", "Items sold on the Currency Exchange show their average price in the last hour with trades, and how it moved over seven days.", "The price check for an uncut gem: an average price of 0.99 exalted, up 83 percent over 7 days, with a graph."],
+  ["price/stats", 1482, "Rare and magic gear.", "Its best stats are ticked to start with. Change them if you like, then click Search.", "The price check for a ring: life, cast speed and fire resistance are ticked, each with its tier and a minimum to search for."],
+  ["price/listings", 1443, "The ten cheapest listings.", "From the official trade site, for the stats you ticked. For a unique they come up straight away.", "The ring's ten cheapest listings: asking prices from 5 exalted to 1 divine, each with its value in exalted and when it was listed."],
+  ["price-exchange", 1458, "Currency, essences and more.", "Items sold on the Currency Exchange show their average price in the last hour with trades, and how it moved over seven days.", "The price check for an uncut gem: an average price of 0.99 exalted, up 83 percent over 7 days, with a graph."],
 ] as const;
 
 function Shot({ tool }: { tool: Tool }) {
@@ -353,13 +353,13 @@ export default function Features() {
         </div>
         <div className={styles.prices}>
           <ul>
-            {PRICES.map(([id, height, name, text, alt]) => (
-              <li key={id}>
+            {PRICES.map(([file, height, name, text, alt]) => (
+              <li key={file}>
                 <div>
                   <img
-                    src={picture(`price/${id}-700`)}
-                    srcSet={srcset(`price/${id}`, [470, 700, 940, 1410])}
-                    sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1100px) 44vw, min(30vw, 516px)"
+                    src={picture(`${file}-700`)}
+                    srcSet={srcset(file, [470, 700, 940, 1410])}
+                    sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1100px) 44.5vw, min(30vw, 516px)"
                     width={1440}
                     height={height}
                     alt={alt}
@@ -374,8 +374,8 @@ export default function Features() {
             ))}
           </ul>
           <p>
-            The prices are examples, from Path of Exile 2. In Path of Exile 1, other currencies are
-            compared in chaos instead of exalted.
+            The prices are examples, shown as in Path of Exile 2. In Path of Exile 1, other currencies
+            are converted to chaos instead of exalted.
           </p>
         </div>
         <ul className={styles.points}>
