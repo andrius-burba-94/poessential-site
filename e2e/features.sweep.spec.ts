@@ -58,8 +58,8 @@ for (const screen of SCREENS) {
     await page.goto("/features/");
     await settle(page);
     const pictures = await page.evaluate(loadPictures);
-    // The clip's still, the four answers and the six tools.
-    expect(pictures.length, "pictures shown").toBe(11);
+    // The clip's still, the four answers, the price check's three and the six tools.
+    expect(pictures.length, "pictures shown").toBe(14);
     for (const p of pictures) {
       expect
         .soft(p.fileWidth, `${p.src} for ${(p.renderedWidth * p.dpr).toFixed(1)} screen pixels`)

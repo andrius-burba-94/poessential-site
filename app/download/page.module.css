@@ -520,7 +520,7 @@
 }
 
 /* The Copy button goes under the checksum where both do not fit on one line. */
-@container (max-width: 440px) {
+@container (max-width: 480px) {
   .hashRow {
     flex-direction: column;
     align-items: flex-start;

@@ -274,7 +274,7 @@ test('the footer\'s "Privacy and contact" link opens the privacy and contact not
   // Not in WebKit on Windows, whose Tab skips links (see keyboard.spec.ts).
   if (browserName === "webkit" && !process.env.CI) return;
   await page.keyboard.press("Tab");
-  await expect(page.locator("a:focus")).toHaveText("Open an issue");
+  await expect(page.locator("a:focus")).toHaveText("open an issue");
 });
 
 test("the top bar marks Download as the current page on the Download page, and nothing on the home page", async ({

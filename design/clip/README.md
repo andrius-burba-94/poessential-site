@@ -17,7 +17,7 @@ Put these in `assets/` before rendering:
 | `panels/keep.png`, `panels/skip.png` | `panel-keep.png` and `panel-skip.png` from `../tools/capture-panels.mjs` |
 | `items/*.png` | The app's design preview on this PC, `http://127.0.0.1:5199/art/<path>`, saved as PNG. Paths: Amulets/Basetypes/LapisAmulet, Armours/Gloves/Basetypes/GlovesDexInt03, Armours/Helmets/Basetypes/HelmetInt05, Armours/BodyArmours/Uniques/TheCovenant, Belts/Basetypes/Belt09, Weapons/TwoHandWeapons/Bows/Basetypes/Bow06, Flasks/Basetypes/FlaskLife09, Rings/Basetypes/SapphireRing, Rings/Basetypes/PrismaticRing, Jewels/EmeraldJewel |
 | `fonts/archivo-variable-latin.woff2` | `public/fonts/` |
-| `gsap.min.js` | The file `npx hyperframes init` puts in a new project |
+| `gsap.min.js` | `dist/gsap.min.js` from the npm package `gsap@3.15.0`, the version `npx hyperframes init` links to |
 
 ## Render
 
