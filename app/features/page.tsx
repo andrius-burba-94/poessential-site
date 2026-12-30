@@ -154,11 +154,12 @@ const ANSWERS = [
   ["skip", "Skip", "Not worth keeping.", "The panel for gloves: Skip, only 1 of 3 guide stats, and fire resistance drops to 61 percent."],
 ] as const;
 
-// The price check, on sample items.
+// The price check, on sample items: the picture and its height, the phone's version and its height, and
+// the words. Each alt text says only what both versions show.
 const PRICES = [
-  ["price/stats", 1482, "Rare and magic gear.", "Its best stats are ticked to start with. Change them if you like, then click Search.", "The price check for a ring: life, cast speed and fire resistance are ticked, each with its tier and a minimum to search for."],
-  ["price/listings", 1443, "The ten cheapest listings.", "From the official trade site, for the stats you ticked. For a unique they come up straight away.", "The ring's ten cheapest listings: asking prices from 5 exalted to 1 divine, each with its value in exalted and when it was listed."],
-  ["price-exchange", 1458, "Currency, essences and more.", "Items sold on the Currency Exchange show their average price in the last hour with trades, and how it moved over seven days.", "The price check for an uncut gem: an average price of 0.99 exalted, up 83 percent over 7 days, with a graph."],
+  ["price/stats", 1482, "price/stats-phone", 1268, "Rare and magic gear.", "Its best stats are ticked to start with. Change them if you like, then click Search.", "The price check for a ring: life, cast speed and fire resistance are ticked, each with its tier and a minimum to search for."],
+  ["price/listings", 1443, "price/listings-phone", 1083, "The ten cheapest listings.", "From the official trade site, for the stats you ticked. For a unique they come up straight away.", "The ring's ten cheapest listings: asking prices from 5 exalted to 1 divine, each with its value in exalted and when it was listed."],
+  ["price-exchange", 1458, "price/exchange-phone", 1026, "Currency, essences and more.", "Items sold on the Currency Exchange show their average price in the last hour with trades, and how it moved over seven days.", "A price from the exchange: 0.99 exalted on average, up 83 percent over 7 days, with a graph."],
 ] as const;
 
 function Shot({ tool }: { tool: Tool }) {
@@ -353,19 +354,28 @@ export default function Features() {
         </div>
         <div className={styles.prices}>
           <ul>
-            {PRICES.map(([file, height, name, text, alt]) => (
+            {PRICES.map(([file, height, phone, phoneHeight, name, text, alt]) => (
               <li key={file}>
                 <div>
-                  <img
-                    src={picture(`${file}-700`)}
-                    srcSet={srcset(file, [470, 700, 940, 1410])}
-                    sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1100px) 44.5vw, min(30vw, 516px)"
-                    width={1440}
-                    height={height}
-                    alt={alt}
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  <picture>
+                    <source
+                      media="(max-width: 700px)"
+                      srcSet={srcset(phone, [480, 720, 1080, 1290])}
+                      sizes={PHONE_SIZES}
+                      width={1440}
+                      height={phoneHeight}
+                    />
+                    <img
+                      src={picture(`${file}-700`)}
+                      srcSet={srcset(file, [470, 700, 940, 1050, 1410])}
+                      sizes="(max-width: 1100px) 44.5vw, min(30vw, 516px)"
+                      width={1440}
+                      height={height}
+                      alt={alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
                 </div>
                 <p>
                   <b>{name}</b> {text}

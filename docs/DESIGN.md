@@ -149,6 +149,8 @@ the download right under it.
 - Each window has up to three versions: the whole window, which "Enlarge" also opens; one part of it,
   for places where the whole would be too small to read (`-crop`, `-wide`); and a tighter part
   for phones up to 520px wide (`-phone`).
+  The price check's three pictures on Features have tighter phone versions too, up to 700px wide, because
+  they load soon after the page opens (budget: 200 KB of pictures).
 - Never show a picture larger than its file, up to a screen density of 2 on a computer and 3 on a
   phone. The browser tests check every picture at every width where it changes.
 - The clip on Features (`public/media/check.mp4`, 15 seconds, no sound) is made with HyperFrames;

@@ -43,7 +43,7 @@ const TOOLS = [
     },
   },
   {
-    id: "price", title: "Price check", text: "What an item sells for. (Sample\u00a0prices.)",
+    id: "price", title: "Price check", text: "What an item sells for.", note: "(Sample prices.)",
     front: {
       file: "price-unique", height: 2397, share: 0.6008, phone: { file: "price-unique-phone", height: 1050 },
       alt: "Price check, with sample data: an item's ten cheapest listings, with asking prices from 5 exalted.",
@@ -54,7 +54,7 @@ const TOOLS = [
     },
   },
   {
-    id: "tree", title: "Passive tree", text: "Your tree beside the guide's. (Sample\u00a0tree.)",
+    id: "tree", title: "Passive tree", text: "Your tree beside the guide's.", note: "(Sample tree.)",
     file: "features/passive-tree-crop", width: 1920, height: 1976, widths: [480, 731, 1100, 1462, 1875],
     phone: { file: "features/passive-tree-home-phone", width: 1920, height: 1368 },
     alt: "The passive tree, with sample data: Master of Cold Damage, a passive the guide has. Taking it adds 1.2 percent DPS, 0.7 percent Effective HP and 10 life.",
@@ -78,6 +78,16 @@ const TOOLS = [
     alt: "The loot filter's preview, with sample data: drops on the ground, with your build's uniques and bases outlined.",
   },
 ] as const;
+
+/** What a tool does, with its note kept together on one line where there is room. */
+const words = (tool: (typeof TOOLS)[number]) =>
+  "note" in tool ? (
+    <>
+      {tool.text} <span className={styles.note}>{tool.note}</span>
+    </>
+  ) : (
+    tool.text
+  );
 
 interface State {
   /** The chosen tool. */
@@ -275,7 +285,7 @@ export function Showcase({ children, actions }: Props) {
               onClick={() => dispatch({ type: "choose", tool: i, byHand: true })}
             >
               <b id={`name-${t.id}`}>{t.title}</b>
-              <span>{t.text}</span>
+              <span>{words(t)}</span>
               {tool === i && (
                 <i
                   className={running ? styles.clock : styles.mark}
@@ -299,7 +309,7 @@ export function Showcase({ children, actions }: Props) {
             <span className="unseen"> the pictures</span>
           </span>
         </button>
-        <p className={styles.about}>{TOOLS[tool].text}</p>
+        <p className={styles.about}>{words(TOOLS[tool])}</p>
         <div className={styles.after}>{actions}</div>
         {/* Once someone has chosen a tool, straight to it. */}
         <a href={playing || tool === 0 ? "/features/" : `/features/#${TOOLS[tool].id}`} className={styles.more}>

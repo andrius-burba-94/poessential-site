@@ -361,6 +361,10 @@
   text-wrap: pretty;
 }
 
+.tools .note {
+  display: inline-block;
+}
+
 .tools button:disabled {
   cursor: default;
 }

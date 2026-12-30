@@ -116,6 +116,28 @@ test("a slow picture is waited for, and one that fails does not stop the others"
   await expect(chosen(page)).toHaveText("Patch impact");
 });
 
+for (const [late, file] of [["front", "price-unique"], ["back", "price-exchange"]]) {
+  test(`the price check waits for both panels when the ${late} one is slow`, async ({ pageAt }) => {
+    const page = await pageAt(DESKTOP);
+    let release = () => {};
+    const held = new Promise<void>((done) => (release = done));
+    await page.route(`**/${file}-*`, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto("/");
+    await settle(page);
+    const other = file === "price-unique" ? "price-exchange" : "price-unique";
+    const arrived = page.waitForResponse((r) => r.url().includes(other));
+    await page.getByRole("tab", { name: /^Price check/ }).click();
+    await arrived;
+    await expect(page.locator("#picture-check"), "the last picture stays").toHaveAttribute("data-shown");
+    await expect(page.locator("#picture-price")).not.toHaveAttribute("data-shown");
+    release();
+    await expect(page.locator("#picture-price")).toHaveAttribute("data-shown");
+  });
+}
+
 test("Play starts the pictures for someone using the keyboard too", async ({ pageAt }) => {
   const page = await pageAt(DESKTOP);
   await page.goto("/");

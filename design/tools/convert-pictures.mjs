@@ -34,8 +34,13 @@ const jobs = [
   // second panel too, a ring's stats before the search, and its listings after it.
   ...["unique", "exchange"].map((n) => [`price-${n}`, `price-${n}`, [470, 700, 940, 1050, 1410], 90]),
   ["price-unique", "price-unique-phone", PHONE, 88, { top: 1110, bottom: 2160 }],
-  ["price-stats", "price/stats", [470, 700, 940, 1410], 90, { bottom: 1482 }],
-  ["price-gear", "price/listings", [470, 700, 940, 1410], 90, { top: 1326 }],
+  ["price-stats", "price/stats", [470, 700, 940, 1050, 1410], 90, { bottom: 1482 }],
+  ["price-gear", "price/listings", [470, 700, 940, 1050, 1410], 90, { top: 1326 }],
+  // The three on a phone, cut to what their words are about: the stats and Search, the ten listings, and
+  // the price with its graph. They come soon after the answers, and the page has to stay light there.
+  ["price-stats", "price/stats-phone", PHONE, 80, { top: 214, bottom: 1482 }],
+  ["price-gear", "price/listings-phone", PHONE, 80, { top: 1500, bottom: 2583 }],
+  ["price-exchange", "price/exchange-phone", PHONE, 80, { top: 214, bottom: 1240 }],
   // The whole windows. (Patch impact is shown in one version, across the page.)
   ...["main-window", "item-targets", "passive-tree", "guide-gap", "loot-filter"].map((n) => [n, `features/${n}`, [960, 1280, 1600, 2048], 90]),
   ...[["main-window", 1616], ["item-targets", 2072], ["passive-tree", 1432], ["guide-gap", 1812], ["patch-impact", 1812], ["loot-filter", 1300]].map(([n, whole]) => [`${n}-phone`, `features/${n}-phone`, [...PHONE.filter((w) => w + 10 < whole), whole], 80]),
@@ -58,12 +63,13 @@ await Promise.all(
     const whole = await sharp(source).metadata();
     const { left = 0, top = 0, right = whole.width, bottom = whole.height } = part ?? {};
     const [width, height] = [right - left, bottom - top];
-    const cut = await sharp(source).extract({ left, top, width, height }).png({ compressionLevel: 1 }).toBuffer();
+    // On the page's own colour: the app's panels are 98% opaque, and that layer would cost weight unseen.
+    const cut = await sharp(source).extract({ left, top, width, height }).flatten({ background: "#0a0b0d" }).png({ compressionLevel: 1 }).toBuffer();
     // Skipping a width would leave an old picture in its place.
     const wider = widths.filter((w) => w > width);
     if (wider.length > 0) throw new Error(`${capture} is ${width}px wide, too small for ${wider.join(" and ")}.`);
     for (const w of widths) {
-      await sharp(cut).resize({ width: w }).webp({ quality }).toFile(join(publicDir, "images", `${file}-${w}.webp`));
+      await sharp(cut).resize({ width: w }).webp({ quality, effort: 6 }).toFile(join(publicDir, "images", `${file}-${w}.webp`));
     }
     console.log(`${file}: ${width}x${height}, widths ${widths.join(", ")}`);
   }),
