@@ -7,7 +7,7 @@
 //
 // The app repository ships a design preview that serves its real interface with sample data:
 //
-//   git clone --branch v0.10.0 https://github.com/andrius-burba-94/PoEssential.git
+//   git clone --branch v0.10.1 https://github.com/andrius-burba-94/PoEssential.git
 //   cd PoEssential/overlay
 //   PORT=5199 node scripts/serve-renderer.mjs
 //

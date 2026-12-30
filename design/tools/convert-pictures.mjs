@@ -2,7 +2,9 @@
 // the widths the pages' srcset lists. Downscales only: a width wider than the capture is left out.
 //
 //   npm install --no-save sharp@0.35.6
-//   node convert-pictures.mjs <folder with the captures> [public folder]
+//   node convert-pictures.mjs <folder with the captures> [public folder] [capture,capture...]
+//
+// With names of captures, such as panel-keep,main-window, only the files made from those are written.
 //
 // Look at the results, and update the alt texts, before committing them.
 
@@ -11,9 +13,9 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 
-const [captures, publicDir = fileURLToPath(new URL("../../public", import.meta.url))] = process.argv.slice(2);
+const [captures, publicDir = fileURLToPath(new URL("../../public", import.meta.url)), only] = process.argv.slice(2);
 if (!captures) {
-  console.error("Usage: node convert-pictures.mjs <folder with the captures> [public folder]");
+  console.error("Usage: node convert-pictures.mjs <folder with the captures> [public folder] [capture,capture...]");
   process.exit(1);
 }
 const PART = [480, 731, 1100, 1462, 1875];
@@ -58,7 +60,7 @@ const jobs = [
 
 for (const dir of ["answers", "features", "price"]) mkdirSync(join(publicDir, "images", dir), { recursive: true });
 await Promise.all(
-  jobs.map(async ([capture, file, widths, quality, part]) => {
+  jobs.filter(([capture]) => !only || only.split(",").includes(capture)).map(async ([capture, file, widths, quality, part]) => {
     const source = join(captures, `${capture}.png`);
     const whole = await sharp(source).metadata();
     const { left = 0, top = 0, right = whole.width, bottom = whole.height } = part ?? {};

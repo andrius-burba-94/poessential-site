@@ -69,7 +69,7 @@ export default function Home() {
         <span className={styles.lastLine}>while you play.</span>
       </h1>
       <p className={`intro ${styles.sentence}`}>
-        A free app for Path of Exile 1 and 2. Hover an item in your inventory, press Ctrl+D, and see
+        A free app for Path of Exile 1 and 2. Hover an item in your inventory, press Ctrl+B, and see
         whether to keep it.
       </p>
     </Showcase>

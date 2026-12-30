@@ -161,7 +161,7 @@ export default function Download() {
           </li>
           <li>
             <div>
-              Hover an item in your inventory and press <b>Ctrl+D</b>. The answer opens next to it.{" "}
+              Hover an item in your inventory and press <b>Ctrl+B</b>. The answer opens next to it.{" "}
               <b>Ctrl+G</b> shows what it sells for. If another tool already uses one of these
               hotkeys, change it in PoEssential&apos;s Settings.
             </div>

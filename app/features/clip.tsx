@@ -68,7 +68,7 @@ export function Clip() {
         />
       )}
       <p id="clip-words" className="unseen">
-        What the clip shows, without sound: the pointer rests on a sample amulet, Ctrl+D is pressed, and
+        What the clip shows, without sound: the pointer rests on a sample amulet, Ctrl+B is pressed, and
         the panel answers Keep, with 2 of 4 guide stats and 5.8 percent more full DPS. The same for a
         pair of gloves: Skip, with only 1 of 3 guide stats, and fire resistance drops to 61 percent.
       </p>

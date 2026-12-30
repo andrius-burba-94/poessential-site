@@ -253,7 +253,7 @@
         left: 0;
         width: 312px;
       }
-      #key-d {
+      #key-b {
         left: 398px;
         width: 206px;
       }
@@ -441,11 +441,11 @@
           </div>
         </div>
         <div id="plus">+</div>
-        <div class="key" id="key-d">
+        <div class="key" id="key-b">
           <div class="well"></div>
-          <div class="cap3d" id="cap-d">
-            <div class="face">D</div>
-            <div class="on" id="on-d"><b>D</b></div>
+          <div class="cap3d" id="cap-b">
+            <div class="face">B</div>
+            <div class="on" id="on-b"><b>B</b></div>
           </div>
         </div>
       </div>
@@ -545,11 +545,11 @@
       tl.to("#lit-amulet", { opacity: 1, duration: f(3), ease: "none" }, f(28));
       capOut("#cap-hover", 46);
 
-      // ---- 2. Press Ctrl+D (53-80) ---------------------------------------------
+      // ---- 2. Press Ctrl+B (53-80) ---------------------------------------------
       capIn("#cap-press", 54);
       tl.to("#keys", { y: 0, duration: f(13), ease: "expo.out" }, f(54));
       press("#cap-ctrl", "#on-ctrl", 73);
-      press("#cap-d", "#on-d", 76);
+      press("#cap-b", "#on-b", 76);
 
       // ---- 3. The panel opens (77-105) ---------------------------------------------
       open("#keep-pop", 78);
@@ -558,7 +558,7 @@
       capOut("#cap-press", 78);
       tl.set("#plus", { opacity: 1 }, f(95));
       release("#cap-ctrl", "#on-ctrl", 95);
-      release("#cap-d", "#on-d", 95);
+      release("#cap-b", "#on-b", 95);
 
       // ---- 4. Push to the answer (106-185) ------------------------------------------
       camera(106, 26, Z1, K.x, K.y);
@@ -587,7 +587,7 @@
       tl.to("#lit-gloves", { opacity: 1, duration: f(3), ease: "none" }, f(277));
       tl.to("#keys", { y: 0, duration: f(9), ease: "expo.out" }, f(272));
       press("#cap-ctrl", "#on-ctrl", 282);
-      press("#cap-d", "#on-d", 284);
+      press("#cap-b", "#on-b", 284);
       open("#skip-pop", 286);
       tl.to("#plus", { opacity: 0, duration: f(2), ease: "none" }, f(285));
       tl.to("#keys", { y: 300, duration: f(6), ease: "power2.in" }, f(286));

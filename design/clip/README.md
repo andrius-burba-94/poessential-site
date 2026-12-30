@@ -1,6 +1,6 @@
 # The clip on the Features page
 
-Fifteen seconds, no sound: hover an item, press Ctrl+D, and the panel answers Keep; a second item gets
+Fifteen seconds, no sound: hover an item, press Ctrl+B, and the panel answers Keep; a second item gets
 Skip. Made with [HyperFrames](https://hyperframes.heygen.com) (0.10.63), which turns `index.html` into
 video frame by frame, so every render is the same.
 
