@@ -140,7 +140,7 @@ the download right under it.
   [`capture-panels.mjs`](../design/tools/capture-panels.mjs) makes the four answers,
   [`capture-features.mjs`](../design/tools/capture-features.mjs) the windows, and
   [`convert-pictures.mjs`](../design/tools/convert-pictures.mjs) the site's WebP files, downscaled
-  only. The header of each says how to run it. The set on the site is from app version 0.10.0.
+  only. The header of each says how to run it. The set on the site is from app version 0.10.1.
 - The answers in the panels come from the app's own rules, so a sample can't say something the app
   would not; so do the stats ticked in the price check. The samples suit both games, except Craft,
   which says it is for Path of Exile 1, and the price check, which says its prices are from Path of
@@ -169,7 +169,7 @@ the download right under it.
 Use these as written unless the app repository changes.
 
 - Headline: "Follow your build guide while you play."
-- Sentence: "A free app for Path of Exile 1 and 2. Hover an item in your inventory, press Ctrl+D, and
+- Sentence: "A free app for Path of Exile 1 and 2. Hover an item in your inventory, press Ctrl+B, and
   see whether to keep it."
 - "Following a guide? It shows which of the guide's stats the item has or lacks." and "Playing your own build? It shows what the item does to your DPS, life and EHP, worked out by Path of Building."
 - Buttons: "Download for Windows", "Download for Linux"; on a touch phone "Send the link to my PC",

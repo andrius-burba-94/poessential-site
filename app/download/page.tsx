@@ -161,7 +161,7 @@ export default function Download() {
           </li>
           <li>
             <div>
-              Hover an item in your inventory and press <b>Ctrl+D</b>. The answer opens next to it.{" "}
+              Hover an item in your inventory and press <b>Ctrl+B</b>. The answer opens next to it.{" "}
               <b>Ctrl+G</b> shows what it sells for. If another tool already uses one of these
               hotkeys, change it in PoEssential&apos;s Settings.
             </div>
@@ -238,8 +238,9 @@ export default function Download() {
             </FoldOut>
             <FoldOut id="updates" title="How do updates work?">
               <p>
-                When a new version is out, PoEssential asks before installing it. You can also check
-                any time in Settings › General › Updates. Older versions are on the{" "}
+                When a new version is out, PoEssential asks before installing it. Updates keep your
+                settings, so if you had the app before version 0.10.1, your item check may still be on
+                Ctrl+D. You can also check any time in Settings › General › Updates. Older versions are on the{" "}
                 <a href={`${REPO}/releases`}>releases page</a>.
               </p>
             </FoldOut>

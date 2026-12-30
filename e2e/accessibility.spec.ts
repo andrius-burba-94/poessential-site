@@ -39,12 +39,12 @@ for (const { name, path } of PAGES) {
 
 // The contrast test above works from colours in the CSS, so it cannot see a shadow painted over
 // text. This one measures the words near the panels and the clip as painted.
-test("no picture's shadow falls over the words around it", async ({ pageAt }) => {
-  for (const [screen, path, words] of [
-    [DESKTOP, "/", "[role='tab'] b, [role='tab'] > span, [class*='pause'] > span"],
-    [{ width: 1920, height: 960 }, "/", "[role='tab'] b, [role='tab'] > span, [class*='pause'] > span"],
-    [DESKTOP, "/features/", "figcaption > span"],
-  ] as const) {
+for (const [screen, path, words] of [
+  [DESKTOP, "/", "[role='tab'] b, [role='tab'] > span, [class*='pause'] > span"],
+  [{ width: 1920, height: 960 }, "/", "[role='tab'] b, [role='tab'] > span, [class*='pause'] > span"],
+  [DESKTOP, "/features/", "figcaption > span"],
+] as const) {
+  test(`at ${sizeName(screen)} no picture's shadow falls over the words around it on ${path}`, async ({ pageAt }) => {
     const page = await pageAt(screen, { reducedMotion: path === "/" ? "no-preference" : "reduce" });
     await page.goto(path);
     await settle(page);
@@ -56,5 +56,5 @@ test("no picture's shadow falls over the words around it", async ({ pageAt }) =>
     for (const [i, ratio] of (await paintedContrast(page, found)).entries()) {
       expect.soft(ratio, (await found[i].innerText()).slice(0, 40)).toBeGreaterThanOrEqual(4.5);
     }
-  }
-});
+  });
+}
