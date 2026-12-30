@@ -271,8 +271,7 @@ Done in step 6:
   that are merged but not deployed are not taken along.
 - **How it starts.** By a schedule, twice an hour, which GitHub runs late: on 23 December 2026 it ran an
   hourly one twice in fifteen hours. So the owner's release command (`npm run sign-release` in the app
-  repository) should start it right after publishing. That is a few lines there, not added yet: a
-  change to the app repository has its own yes. Until then, "Run workflow" on the `update` page under
+  repository) also starts it, right after publishing. "Run workflow" on the `update` page under
   Actions does the same.
 - **The owner's signature is the approval.** Every deploy, also one started by hand, downloads both
   files and checks that they carry the owner's signature for that system and version
@@ -286,8 +285,9 @@ Done in step 6:
 - **What stays by hand: words and pictures.** A new version can make a sentence on the site untrue,
   as 0.10.1 does with the hotkey. The automatic update keeps the words that are live, so for such a
   version: merge the site's change first, switch the `update` workflow off in the Actions tab, publish,
-  start the deploy with the commit left empty, and switch `update` on again. If the release command
-  starts `update` one day, it needs a way to leave that out.
+  start the deploy with the commit left empty (not "live", which would bring the old words back beside
+  the new version), and once it has succeeded switch `update` on again. While it is off, neither the
+  schedule nor the release command can start it; the command says so and publishes as usual.
 - GitHub switches a workflow with a schedule off after 60 days without activity in the repository,
   and emails first. It is switched on again in the Actions tab.
 - **Done when:** publishing an app release updates the site without anyone touching it.
