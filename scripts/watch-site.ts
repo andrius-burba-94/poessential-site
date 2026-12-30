@@ -131,8 +131,8 @@ try {
 
     const now = new Date();
     const behind = hoursBehind(tag, (await github("?per_page=100")) as GitHubRelease[], now);
-    const text = `The site shows ${tag}, but a newer version has been out for ${behind} hours. Start the update workflow with "again" ticked.`;
-    if (tooFarBehind(behind, now)) problems.push(text);
+    const text = `The site shows ${tag}, but a newer version has been out for ${behind} hours. Start the deploy workflow with the commit "live".`;
+    if (tooFarBehind(behind)) problems.push(text);
     else if (behind > 0) console.log(`::notice::${logLine(text)}`);
 
     const deployed = flags[flags.indexOf("--deployed") + 1];

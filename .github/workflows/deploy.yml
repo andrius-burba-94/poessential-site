@@ -55,8 +55,9 @@ jobs:
           commit=${COMMIT:-$(git rev-parse origin/main)}
           if [ "$commit" = live ]; then
             # Asked here, not where this run was started: a deploy in between may have changed it.
-            if ! commit=$(curl -fsS --max-time 20 --retry 3 --retry-all-errors https://poessential.com/commit.txt); then
-              echo "::error::The site doesn't say which commit is live. Nothing was deployed."
+            if ! commit=$(curl -fsS --max-time 20 --retry 3 --retry-all-errors https://poessential.com/commit.txt) ||
+              ! [[ $commit =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::The site doesn't say which commit is live. Nothing was deployed. Start this workflow by hand, with the commit left empty for the current main or with the full SHA of an earlier one."
               exit 1
             fi
           fi

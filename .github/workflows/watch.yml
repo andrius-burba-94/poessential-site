@@ -48,12 +48,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           # On a line of its own, so that a failed question stops this step.
-          active=$(gh run list --workflow deploy.yml --limit 20 --json status --jq '[.[] | select(.status != "completed")] | length')
+          active=$(gh run list --workflow deploy.yml --event workflow_dispatch --limit 20 --json status --jq '[.[] | select(.status != "completed")] | length')
           if [ "$active" != 0 ]; then
             echo "A deploy is running or waiting, so this run does not compare the files."
             exit 0
           fi
-          read -r run day < <(gh run list --workflow deploy.yml --status success --limit 1 --json databaseId,createdAt --jq '.[0] | "\(.databaseId) \(.createdAt)"')
+          read -r run day < <(gh run list --workflow deploy.yml --event workflow_dispatch --status success --limit 1 --json databaseId,createdAt --jq '.[0] | "\(.databaseId) \(.createdAt)"')
           if ! gh run download "$run" --name deploy-site --dir deployed; then
             echo "::warning::This run could not get the files of the last deploy, so it does not compare them."
             # GitHub keeps them for 90 days.

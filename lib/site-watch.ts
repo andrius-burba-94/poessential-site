@@ -28,9 +28,6 @@ const OUTSIDE = new Set([
 /** The kinds of file the site is made of. */
 const OWN_FILE = /\.(?:html|txt|xml|css|js|webp|png|ico|woff2|mp4)$/;
 
-/** The site may lag this long behind the app before it is worth an email, and then before every run fails. */
-export const HOURS_BEHIND = { daily: 24, always: 48 };
-
 /** The parts of a release in GitHub's API that the watch reads. */
 export interface GitHubRelease {
   tag_name: string;
@@ -170,7 +167,8 @@ export const isProgram = (bytes: Uint8Array) =>
 /** How long the site has been missing a newer release, in whole hours, or 0 when it is up to date. */
 export function hoursBehind(tag: string, releases: GitHubRelease[], now: Date): number {
   const published = releases.filter((r) => !r.draft && !r.prerelease);
-  const shown = published.find((r) => r.tag_name === tag);
+  // Among all of them: one that was withdrawn is still newer than the ones before it.
+  const shown = releases.find((r) => r.tag_name === tag);
   const newer = published
     .map((r) => Date.parse(r.published_at))
     // A version no longer in the list is older than all of them.
@@ -179,9 +177,8 @@ export function hoursBehind(tag: string, releases: GitHubRelease[], now: Date): 
   return Math.max(0, Math.floor((now.getTime() - Math.min(...newer)) / HOUR));
 }
 
-/** Whether being this far behind should fail the run: once a day at first, then always. */
-export const tooFarBehind = (hours: number, now: Date) =>
-  hours > HOURS_BEHIND.always || (hours > HOURS_BEHIND.daily && now.getUTCHours() === 8);
+/** Whether being this far behind should fail the run. The update workflow should have caught up long before. */
+export const tooFarBehind = (hours: number) => hours > 24;
 
 /** A message for the public log: one line of plain text, cut short, so a page can't write commands there. */
 export const logLine = (message: string) => {

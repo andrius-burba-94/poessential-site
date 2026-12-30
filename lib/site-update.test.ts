@@ -24,17 +24,15 @@ test("nothing happens for the same version, or for an older one after a release 
 test("it stays out of the way of another deploy, running or waiting", () => {
   for (const status of ["in_progress", "queued", "waiting", "pending", "requested"]) {
     assert.match(reason("v0.9.29", latest, [run("2026-12-24T12:05:00Z", status), before]), /running or waiting/);
-    assert.match(reason("v0.9.29", latest, [run("2026-12-24T12:05:00Z", status), before], true), /running or waiting/);
   }
 });
 
 test("a version is tried three times, however the deploys ended, then left to the owner", () => {
   assert.equal(reason("v0.9.29", latest, since(2)), "deploys v0.10.0");
-  assert.match(reason("v0.9.29", latest, since(3)), /3 deploys since v0\.10\.0 .* "again" ticked/);
+  assert.match(reason("v0.9.29", latest, since(3)), /3 deploys since v0\.10\.0 .* the commit "live"/);
 });
 
-test("asked to do it again, it does so for the same version and after three tries, but never for an older one", () => {
-  assert.equal(reason("v0.10.0", latest, since(1), true), "deploys v0.10.0");
-  assert.equal(reason("v0.9.29", latest, since(5), true), "deploys v0.10.0");
-  assert.match(reason("v0.10.1", latest, [before], true), /older than the site's/);
+test("a newer version gets three tries of its own", () => {
+  const next = { tag_name: "v0.10.1", published_at: "2026-12-25T12:00:00Z" };
+  assert.equal(reason("v0.9.29", next, since(3)), "deploys v0.10.1");
 });

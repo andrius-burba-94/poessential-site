@@ -280,13 +280,14 @@ Done in step 6:
   ask for; its key is only on the owner's PC. If the app ever changes its key or what it signs, this
   check must change too, or every deploy stops.
 - It never goes back to an older version and waits while another deploy is running. Each failed try
-  makes GitHub email the owner. After three it stops; when the cause is fixed, start `update` from
-  the Actions tab with "again" ticked. The hourly check still reports a site that is more than a day
-  behind.
+  makes GitHub email the owner. After three it stops; when the cause is fixed, start `deploy` from the
+  Actions tab with the commit "live". The hourly check reports a site that is more than a day behind,
+  at every run (it used to do so once a day at first, decision 53).
 - **What stays by hand: words and pictures.** A new version can make a sentence on the site untrue,
   as 0.10.1 does with the hotkey. The automatic update keeps the words that are live, so for such a
-  version: merge the site's change before the version is published, and start the deploy of `main` by
-  hand as soon as it is. That deploy brings both, and there is nothing left for the automatic one.
+  version: merge the site's change first, switch the `update` workflow off in the Actions tab, publish,
+  start the deploy with the commit left empty, and switch `update` on again. If the release command
+  starts `update` one day, it needs a way to leave that out.
 - GitHub switches a workflow with a schedule off after 60 days without activity in the repository,
   and emails first. It is switched on again in the Actions tab.
 - **Done when:** publishing an app release updates the site without anyone touching it.
@@ -324,7 +325,7 @@ Run by the reviewers, results shown to the owner in one summary:
 
 | When | What | Who |
 |---|---|---|
-| Each app release | Confirm the site rebuilt and shows the new version and checksum | `maintainer` |
+| Each app release | Confirm the site rebuilt and shows the new version and checksum; compare what changed in the app with the site's words and pictures | `maintainer`, `content-editor` |
 | Weekly | Review Dependabot pull requests; run the full checks; prepare patch updates for review | `maintainer`, `security-engineer` |
 | Monthly | Certificate renewal dry run; Lighthouse on the live site; broken-link check; confirm the `watch` and `update` workflows are still enabled | `maintainer` |
 | When the app's panel or wording changes | Recapture the pictures and remake the clip (`design/tools/`, `design/clip/`); compare the site's wording with the README | `maintainer`, `content-editor` |

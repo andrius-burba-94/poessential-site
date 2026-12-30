@@ -22,20 +22,17 @@ const isNewer = (a: string, b: string) => {
   return at >= 0 && x[at] > y[at];
 };
 
-/**
- * The version to put on the site, or why there is nothing to do. With `again` it also names the
- * version that is already there, to try the whole chain out, and doesn't count earlier tries.
- */
-export function nextUpdate(live: string, latest: LatestRelease, runs: DeployRun[], again = false): { version: string } | { wait: string } {
+/** The version to put on the site, or why there is nothing to do. */
+export function nextUpdate(live: string, latest: LatestRelease, runs: DeployRun[]): { version: string } | { wait: string } {
   const version = latest.tag_name;
-  if (version === live && !again) return { wait: `The site has the latest version, ${live}.` };
+  if (version === live) return { wait: `The site has the latest version, ${live}.` };
   if (isNewer(live, version)) return { wait: `The latest release, ${version}, is older than the site's ${live}.` };
   // It may be putting this version on the site already.
   if (runs.some((run) => run.status !== "completed")) return { wait: "A deploy is running or waiting." };
   // Every deploy since the release should have put it on the site, so each one here went wrong.
   const tries = runs.filter((run) => run.created_at > latest.published_at).length;
-  if (tries >= TRIES && !again) {
-    return { wait: `${tries} deploys since ${version} was published didn't put it on the site. When the cause is fixed, start the update workflow with "again" ticked.` };
+  if (tries >= TRIES) {
+    return { wait: `${tries} deploys since ${version} was published didn't put it on the site. When the cause is fixed, start the deploy workflow with the commit "live".` };
   }
   return { version };
 }
