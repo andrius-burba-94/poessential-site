@@ -36,7 +36,7 @@ does not touch, and who gets the correct installer with a checksum they can veri
 ## Positioning
 
 From the app repository (repository description, README and the app's own PRODUCT.md; last compared
-with version 0.10.0 on 30 December 2026):
+with version 0.10.1 on 30 December 2026):
 
 - One line: "Helps you follow your build guide while you play."
 - Longer: "Helps you follow a build guide in Path of Exile 1 and 2, with the numbers from Path of
