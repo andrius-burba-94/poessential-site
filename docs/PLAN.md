@@ -1,6 +1,6 @@
 # Build plan for poessential.com
 
-Status on 23 December 2026: steps 0 to 8 are done and https://poessential.com is live. The Home,
+Status on 30 December 2026: steps 0 to 8 are done and https://poessential.com is live. The Home,
 Features and Download pages are all approved by the owner. Step 9 is built: a new version of the app
 goes on the site by itself. Changes to the site are still deployed by hand, each after the owner's
 yes.
@@ -269,23 +269,26 @@ Done in step 6:
   The site says which commit that is (`/commit.txt`, written by the deploy; the first deploy after
   this step was built has to be started by hand). Changes to the site
   that are merged but not deployed are not taken along.
-- **Two ways it starts.** The owner's release command (`npm run sign-release` in the app
-  repository) starts it right after publishing. The schedule, twice an hour, is there for when that
-  didn't happen: on 23 December 2026 GitHub ran an hourly schedule twice in fifteen hours.
+- **How it starts.** By a schedule, twice an hour, which GitHub runs late: on 23 December 2026 it ran an
+  hourly one twice in fifteen hours. So the owner's release command (`npm run sign-release` in the app
+  repository) should start it right after publishing. That is a few lines there, not added yet: a
+  change to the app repository has its own yes. Until then, "Run workflow" on the `update` page under
+  Actions does the same.
 - **The owner's signature is the approval.** Every deploy, also one started by hand, downloads both
-  files and checks that they are programs for the right system and carry the owner's signature for
-  that version (`scripts/check-signature.ts`, `lib/release-signature.ts`). It is the signature
-  installed apps ask for; its key is only on the owner's PC. If the app ever changes its key, the
-  public half here must change too, or every deploy stops.
+  files and checks that they carry the owner's signature for that system and version
+  (`scripts/check-signature.ts`, `lib/release-signature.ts`). It is the signature apps since 0.9.50
+  ask for; its key is only on the owner's PC. If the app ever changes its key or what it signs, this
+  check must change too, or every deploy stops.
 - It never goes back to an older version and waits while another deploy is running. Each failed try
   makes GitHub email the owner. After three it stops; when the cause is fixed, start `update` from
   the Actions tab with "again" ticked. The hourly check still reports a site that is more than a day
   behind.
 - **What stays by hand: words and pictures.** A new version can make a sentence on the site untrue,
-  as 0.9.29 did with the size of a download. The release command says so each time.
+  as 0.10.1 does with the hotkey. The automatic update keeps the words that are live, so for such a
+  version: merge the site's change before the version is published, and start the deploy of `main` by
+  hand as soon as it is. That deploy brings both, and there is nothing left for the automatic one.
 - GitHub switches a workflow with a schedule off after 60 days without activity in the repository,
-  and emails first. The release command can't start it then and says so; it is switched on again in
-  the Actions tab.
+  and emails first. It is switched on again in the Actions tab.
 - **Done when:** publishing an app release updates the site without anyone touching it.
 
 ### After launch

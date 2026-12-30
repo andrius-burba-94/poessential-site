@@ -14,30 +14,28 @@ const PUBLIC_KEYS = [
   "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEANlVkWuAqixqJLdDNprbbHfc2rgrxgMaerc7IAVugBVs=\n-----END PUBLIC KEY-----\n",
 ];
 
-/**
- * The files to check: where each one's signature is, and how a program for that system starts. The
- * signature itself doesn't say for which system it is.
- */
+/** The files to check: where each one's signature is, and the system it has to be signed for. */
 export const SIGNED_FILES = [
-  { file: WINDOWS_FILE, feed: "latest.yml", start: "MZ" },
-  { file: LINUX_FILE, feed: "latest-linux.yml", start: "\x7fELF" },
+  { file: WINDOWS_FILE, feed: "latest.yml", platform: "win32" },
+  { file: LINUX_FILE, feed: "latest-linux.yml", platform: "linux" },
 ] as const;
 
 export interface Downloaded {
-  /** The first bytes, as latin1 text. */
-  start: string;
   /** Base64, worked out from the file itself. */
   sha512: string;
   /** The text of the release's latest.yml or latest-linux.yml, which holds the signature. */
   feed: string;
 }
 
-/** Why this file is not proven to be the owner's `version` for its system, or undefined when it is. */
-export function signatureProblem(version: string, wanted: { start: string }, got: Downloaded, keys = PUBLIC_KEYS): string | undefined {
-  if (!got.start.startsWith(wanted.start)) return "it is not a program for that system";
-  const signature = /^poessentialSignature: '?([A-Za-z0-9+/]{86}==)'?\s*$/m.exec(got.feed)?.[1];
+/**
+ * Why this file is not proven to be the owner's `version` for `platform`, or undefined when it is.
+ * Asks for the signature apps since 0.9.50 ask for. The older one beside it (`poessentialSignature`)
+ * doesn't name the system and is only there for older apps.
+ */
+export function signatureProblem(version: string, platform: string, got: Downloaded, keys = PUBLIC_KEYS): string | undefined {
+  const signature = /^poessentialSignature2: '?([A-Za-z0-9+/]{86}==)'?\s*$/m.exec(got.feed)?.[1];
   if (!signature) return "it carries no signature";
-  const signed = Buffer.from(`PoEssential update v1\nversion ${version}\nsha512 ${got.sha512}\n`);
+  const signed = Buffer.from(`PoEssential update v2\nplatform ${platform}\nversion ${version}\nsha512 ${got.sha512}\n`);
   const ok = keys.some((key) => verify(null, signed, createPublicKey(key), Buffer.from(signature, "base64")));
-  return ok ? undefined : "its signature is not the owner's for this version and file";
+  return ok ? undefined : "its signature is not the owner's for this system, version and file";
 }

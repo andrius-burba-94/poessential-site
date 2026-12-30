@@ -1,8 +1,8 @@
 name: update
 
-# Puts a new version of the app on the site. The owner's release command starts it right after
-# publishing; the schedule is there for when it didn't, because GitHub often runs schedules hours
-# late. When the app's latest release is newer than the one on the site (lib/site-update.ts), it
+# Puts a new version of the app on the site. The schedule starts it, often hours late, because that
+# is how GitHub runs schedules. To have it at once after publishing, start it by hand or from the
+# owner's release command. When the app's latest release is newer than the one on the site (lib/site-update.ts), it
 # deploys the commit that is live once more, which picks up the new version. Changes to the site
 # that are merged but not deployed keep waiting for the owner. The deploy refuses a release the
 # owner didn't sign. When something fails, GitHub emails the owner.
@@ -72,9 +72,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.look.outputs.version }}
         run: |
+          # This version of GitHub's API answers with the run it started; the older ones don't.
           run=$(gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/dispatches" \
-            -f ref=main -f "inputs[commit]=live" -f "inputs[version]=$VERSION" \
-            -F return_run_details=true --jq .workflow_run_id) || run=
+            -H "X-GitHub-Api-Version: 2026-03-10" \
+            -f ref=main -f "inputs[commit]=live" -f "inputs[version]=$VERSION" --jq .workflow_run_id) || run=
           if ! [[ $run =~ ^[0-9]+$ ]]; then
             echo "::error::The deploy of $VERSION didn't start, or GitHub didn't say which run it is. Look under Actions, deploy."
             exit 1

@@ -25,13 +25,11 @@ async function open(url: string): Promise<Response> {
 async function fingerprint(url: string) {
   const sha256 = createHash("sha256");
   const sha512 = createHash("sha512");
-  let start = "";
   for await (const part of (await open(url)).body as unknown as AsyncIterable<Uint8Array>) {
-    if (start.length < 4) start += Buffer.from(part.subarray(0, 4)).toString("latin1");
     sha256.update(part);
     sha512.update(part);
   }
-  return { start, sha256: sha256.digest("hex"), sha512: sha512.digest("base64") };
+  return { sha256: sha256.digest("hex"), sha512: sha512.digest("base64") };
 }
 
 try {
@@ -44,7 +42,7 @@ try {
     const feed = await tryThreeTimes(`${base}/${wanted.feed}`, async () => (await open(`${base}/${wanted.feed}`)).text());
     // The file that was signed must be the one whose checksum the page shows.
     if (!shown.includes(got.sha256)) throw new Error(`${wanted.file} of ${tag} is not the file whose checksum the page shows.`);
-    const problem = signatureProblem(tag.slice(1), wanted, { ...got, feed });
+    const problem = signatureProblem(tag.slice(1), wanted.platform, { ...got, feed });
     if (problem) throw new Error(`${wanted.file} of ${tag} may not go on the site: ${problem}.`);
     console.log(`OK: ${wanted.file} of ${tag} is signed by the owner.`);
   }
