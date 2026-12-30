@@ -135,14 +135,13 @@ test("counts how long the site has lagged from the first version it missed", () 
   assert.equal(hoursBehind("v1.2.0", releases, now), 0);
   assert.equal(hoursBehind("v1.0.0", releases, now), 25);
   assert.equal(hoursBehind("v0.1.0", releases, now), 55, "a version that has left the list");
+  const withdrawn = releases.map((r) => (r.tag_name === "v1.2.0" ? { ...r, prerelease: true } : r));
+  assert.equal(hoursBehind("v1.2.0", withdrawn, now), 0, "a newer version that was withdrawn");
 });
 
-test("an old version is reported once a day at first, then every hour", () => {
-  const at = (hour: number) => new Date(Date.UTC(2026, 11, 24, hour, 17));
-  assert.equal(tooFarBehind(20, at(8)), false);
-  assert.equal(tooFarBehind(30, at(8)), true);
-  assert.equal(tooFarBehind(30, at(9)), false);
-  assert.equal(tooFarBehind(49, at(9)), true);
+test("an old version is reported after a day", () => {
+  assert.equal(tooFarBehind(24), false);
+  assert.equal(tooFarBehind(25), true);
 });
 
 test("a page can't write a command into the public log", () => {

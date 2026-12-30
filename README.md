@@ -38,7 +38,8 @@ npx lhci autorun             # Lighthouse, median of 5 mobile runs, with the wei
 ## Deploy
 
 The `deploy` workflow (`.github/workflows/deploy.yml`) builds a commit of `main`, copies the files
-to the web server and checks the live site. It is started by hand from the Actions tab. To roll
+to the web server and checks the live site. It is started by hand from the Actions tab, and by the
+`update` workflow when the app has a new version. To roll
 back, start it with the full SHA of an earlier commit on `main`, then revert the bad commit, or the
 next deploy brings it back. A rollback builds the site again, with the app release of that day.
 

@@ -1,22 +1,28 @@
 name: deploy
 
-# Builds one commit of main and puts it on https://poessential.com/. Run by hand only.
+# Builds one commit of main and puts it on https://poessential.com/. Run by hand, and by the update
+# workflow (update.yml) when the app has a new version.
 # To roll back, run it with the full SHA of an earlier commit on main, then revert the bad commit on
 # main, or the next deploy brings it back.
 on:
   workflow_dispatch:
     inputs:
       commit:
-        description: Full SHA of a commit on main. Leave empty for the current main.
+        description: Full SHA of a commit on main, or "live" for the one on the site now. Leave empty for the current main.
+        required: false
+        type: string
+      version:
+        description: Refuse any other version of the app, such as v1.2.3. Leave empty for the latest.
         required: false
         type: string
 
 permissions: {}
 
 concurrency:
-  # One deploy at a time; a running one is never cancelled.
+  # One deploy at a time. A running one is never cancelled, and all that wait get their turn.
   group: deploy
   cancel-in-progress: false
+  queue: max
 
 defaults:
   run:
@@ -47,6 +53,14 @@ jobs:
           COMMIT: ${{ inputs.commit }}
         run: |
           commit=${COMMIT:-$(git rev-parse origin/main)}
+          if [ "$commit" = live ]; then
+            # Asked here, not where this run was started: a deploy in between may have changed it.
+            if ! commit=$(curl -fsS --max-time 20 --retry 3 --retry-all-errors https://poessential.com/commit.txt) ||
+              ! [[ $commit =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::The site doesn't say which commit is live. Nothing was deployed. Start this workflow by hand, with the commit left empty for the current main or with the full SHA of an earlier one."
+              exit 1
+            fi
+          fi
           if ! [[ $commit =~ ^[0-9a-f]{40}$ ]]; then
             echo "::error::Give the full 40-character SHA of a commit on main, or leave it empty."
             exit 1
@@ -71,9 +85,24 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run release-data
 
+      - name: Refuse another version of the app than the one asked for
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          latest=$(node -p 'require("./data/release.json").tag_name')
+          if [ "$latest" != "$VERSION" ]; then
+            echo "::error::The app's latest release is $latest, not the one asked for. Nothing was deployed."
+            exit 1
+          fi
+
       - name: Build
         # The build plus the security policy in each page; never "next build" alone.
         run: npm run build:site
+
+      - name: Note which commit this is
+        # The site itself says which commit is live, so that one can be deployed again ("live").
+        run: git rev-parse HEAD > out/commit.txt
 
       - name: Take the site's fingerprint
         # One SHA-256 over every file's name and SHA-256. The next two jobs must find the same one.
@@ -101,7 +130,7 @@ jobs:
     name: downloads
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: read
     outputs:
@@ -141,6 +170,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/watch-site.ts site
+
+      - name: Check that the owner signed the downloads
+        # Downloads both files, and compares their signature with the public key in this repository.
+        run: node scripts/check-signature.ts site
 
   # Holds the key, so it installs nothing and runs no code from the repository or its packages.
   # The "production" environment gives its secrets only to runs on main.
@@ -251,6 +284,7 @@ jobs:
           script=$(cd site && find _next/static -name '*.js' | sort | head -n 1)
           check / 200 index.html
           check /no-such-page/ 404 404.html
+          check /commit.txt 200 commit.txt
           # Not in the oldest versions, which a rollback may bring back.
           [ ! -f site/.well-known/security.txt ] ||
             check /.well-known/security.txt 200 .well-known/security.txt

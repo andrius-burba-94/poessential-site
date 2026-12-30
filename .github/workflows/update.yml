@@ -1,0 +1,89 @@
+name: update
+
+# Puts a new version of the app on the site. The schedule starts it, often hours late, because that
+# is how GitHub runs schedules. Started by hand right after publishing, it does so at once. When the
+# app's latest release is newer than the one on the site (lib/site-update.ts), it deploys the commit
+# that is live once more, which picks up the new version. Changes to the site that are merged but
+# not deployed keep waiting for the owner. The deploy refuses a release the owner didn't sign. When
+# something fails, GitHub emails the owner.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # One at a time; a running one is never cancelled, because it waits for its deploy.
+  group: update
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  look:
+    name: look
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # To read the deploy workflow's runs.
+      actions: read
+    outputs:
+      version: ${{ steps.look.outputs.version }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Look for a new version of the app
+        # Installs nothing: it uses no npm packages.
+        id: look
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/site-update.ts
+
+  # Holds the permission to start workflows, so it runs no code from the repository.
+  deploy:
+    name: deploy
+    needs: look
+    if: needs.look.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      actions: write
+    steps:
+      - name: Start the deploy and wait for it
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.look.outputs.version }}
+        run: |
+          # This version of GitHub's API answers with the run it started; the older ones don't.
+          run=$(gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/dispatches" \
+            -H "X-GitHub-Api-Version: 2026-03-10" \
+            -f ref=main -f "inputs[commit]=live" -f "inputs[version]=$VERSION" --jq .workflow_run_id) || run=
+          if ! [[ $run =~ ^[0-9]+$ ]]; then
+            echo "::error::The deploy of $VERSION didn't start, or GitHub didn't say which run it is. Look under Actions, deploy."
+            exit 1
+          fi
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run"
+          echo "Waiting for $url"
+          # A failed question is asked again; this job's own time limit ends the wait.
+          state=
+          until [[ $state == completed* ]]; do
+            sleep 15
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '"\(.status) \(.conclusion)"') || state=
+          done
+          if [ "$state" != "completed success" ]; then
+            echo "::error::Putting $VERSION on the site ended with \"${state#completed }\". What went wrong: $url"
+            exit 1
+          fi
+          echo "$VERSION is on the site."

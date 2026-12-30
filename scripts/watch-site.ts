@@ -21,6 +21,7 @@ import {
   addressProblems, downloadProblems, hoursBehind, isProgram, logLine, shownTag, strayFiles, tooFarBehind,
   type GitHubRelease, type Pages,
 } from "../lib/site-watch.ts";
+import { tryThreeTimes } from "./try-three-times.ts";
 
 const API = "https://api.github.com/repos/andrius-burba-94/PoEssential/releases";
 const PAGES = ["/", "/features/", "/download/"];
@@ -28,26 +29,19 @@ const MIN_CERTIFICATE_DAYS = 14;
 
 const [target = "out", ...flags] = process.argv.slice(2);
 const live = target.startsWith("https://");
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** The bytes at an address, tried three times, so one dropped connection is not an alarm. */
-async function read(url: string, headers: Record<string, string> = {}): Promise<Buffer> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      const response = await fetch(url, {
-        headers: { "User-Agent": "poessential-site-watch", ...headers },
-        // A redirect is not the page.
-        redirect: "error",
-        signal: AbortSignal.timeout(20_000),
-      });
-      if (response.status !== 200) throw new Error(`answered ${response.status}`);
-      return Buffer.from(await response.arrayBuffer());
-    } catch (error) {
-      if (attempt === 3) throw new Error(`${url}: ${(error as Error).message}`);
-      await wait(attempt * 10_000);
-    }
-  }
-}
+/** The bytes at an address. */
+const read = (url: string, headers: Record<string, string> = {}): Promise<Buffer> =>
+  tryThreeTimes(url, async () => {
+    const response = await fetch(url, {
+      headers: { "User-Agent": "poessential-site-watch", ...headers },
+      // A redirect is not the page.
+      redirect: "error",
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (response.status !== 200) throw new Error(`answered ${response.status}`);
+    return Buffer.from(await response.arrayBuffer());
+  });
 
 const github = async (path: string) =>
   JSON.parse(
@@ -111,7 +105,7 @@ function certificateDaysLeft(host: string): Promise<number> {
 
 /** The live pages, scripts and styles that differ from the deployed files. */
 async function changedFiles(folder: string): Promise<string[]> {
-  const files = filesIn(folder).filter((f) => /\.(?:html|js|css)$/.test(f));
+  const files = filesIn(folder).filter((f) => /\.(?:html|js|css)$/.test(f) || f === "commit.txt");
   const changed: string[] = [];
   for (const file of files) {
     if (!(await read(target + addressOf(file))).equals(readFileSync(join(folder, file)))) {
@@ -137,8 +131,8 @@ try {
 
     const now = new Date();
     const behind = hoursBehind(tag, (await github("?per_page=100")) as GitHubRelease[], now);
-    const text = `The site shows ${tag}, but a newer version has been out for ${behind} hours. Run the deploy workflow.`;
-    if (tooFarBehind(behind, now)) problems.push(text);
+    const text = `The site shows ${tag}, but a newer version has been out for ${behind} hours. Start the deploy workflow with the commit "live".`;
+    if (tooFarBehind(behind)) problems.push(text);
     else if (behind > 0) console.log(`::notice::${logLine(text)}`);
 
     const deployed = flags[flags.indexOf("--deployed") + 1];
