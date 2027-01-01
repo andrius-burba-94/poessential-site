@@ -179,10 +179,11 @@ export default function Download() {
           <div className={styles.foldColumn}>
             <FoldOut id="allowed" title="Is it allowed?">
               <p>
-                When you press a hotkey, PoEssential presses Ctrl+C in the game once, as you could
-                yourself, reads the item text the game copies, and puts back what you had copied
-                before. Nothing reads the game&apos;s memory. Whether that&apos;s allowed is for
-                Grinding Gear Games to say: <a href={GGG_POLICY}>their rules for tools</a>.
+                When you check or price an item, PoEssential presses Ctrl+C in the game once, as you
+                could yourself, reads the item text the game copies, and puts back what you had
+                copied before. The hideout hotkey (F5) sends one chat command, <code>/hideout</code>.
+                Nothing reads the game&apos;s memory. Whether that&apos;s allowed is for Grinding
+                Gear Games to say: <a href={GGG_POLICY}>their rules for tools</a>.
               </p>
               <p>
                 To find listings, the price check asks the official trade site at addresses that
